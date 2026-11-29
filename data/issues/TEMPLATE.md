@@ -1,7 +1,8 @@
 # 期別檔寫法(月刊與專刊共用)
 
 一期 = 一個檔案 `data/issues/<id>.js`,加上 `data/manifest.js` 的 `issues` 裡一行。
-月刊 id 用 `YYYY-MM`;專刊 id 用 `sp-YYYYMM-主題代號`(例:`sp-202612-ai-agent`)。
+月刊 id 用 `YYYY-MM`;專刊 id 用 `sp-YYYYMM-主題代號`(例:`sp-202612-ai-agent`),`YYYYMM` 為預定發刊月。
+同一個月可以有多份專刊:用主題代號區分,`label` 也加上主題字樣(例:`專刊 2026-11 弱點期限`)。
 
 ## manifest.js 的一行
 
