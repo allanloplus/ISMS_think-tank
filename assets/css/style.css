@@ -453,6 +453,28 @@ a.sp-card:hover{transform:translateY(-3px);box-shadow:var(--sh)} .sp-card.on{bor
   .issue-sel{display:none} .nav-search{margin-left:auto} .issue-chip{font-size:14.5px;padding:8px 14px;gap:8px} .pastbar{font-size:13px}
   .searchbar button{padding:10px 16px} .buddy-tip{display:none} .buddy-btn{width:62px;height:62px} .stats b{font-size:28px} .trends{grid-template-columns:1fr}
 }
+/* 每月情資紀錄下載卡(期別檔 intelDownload) */
+.dl-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;padding:18px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal)}
+.dl-card>i{font-style:normal;font-size:34px;line-height:1} .dl-tx{flex:1;min-width:220px} .dl-tx b{display:block;font-size:17px;color:var(--hi)} .dl-tx span{font-size:14px;color:var(--tx2)}
+.dl-btns{display:flex;gap:10px;flex-wrap:wrap}
+.lt-all.lt-dl{margin-top:8px;background:rgba(var(--tc),.1);color:var(--teal)} .lt-all.lt-dl:hover{background:rgba(var(--tc),.18)}
+/* 小遊戲:委外契約找碴(contract-audit) */
+.ca-doc{background:var(--paper);color:var(--paper-tx);border:1px solid var(--paper-bd);border-radius:18px;padding:16px 18px;margin-top:4px}
+.ca-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid color-mix(in srgb,var(--paper-tx) 15%,transparent)}
+.ca-head b{font-size:18px} .ca-head small{font-size:13px;opacity:.7}
+.ca-cl{display:grid;grid-template-columns:30px 1fr 30px;gap:8px;align-items:start;width:100%;text-align:left;margin-top:6px;padding:10px;border:2px solid transparent;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:15px;line-height:1.55;cursor:pointer;transition:.15s}
+.ca-cl .no{font:700 13px/1.9 var(--fn);opacity:.55} .ca-cl .fl{font-size:18px;text-align:center;opacity:.25;transition:.15s}
+.ca-cl:not(:disabled):hover{background:color-mix(in srgb,var(--paper-tx) 6%,transparent)}
+.ca-cl.on{border-color:var(--d3);background:color-mix(in srgb,var(--d3) 10%,transparent)} .ca-cl.on .fl{opacity:1}
+.ca-cl:disabled{cursor:default}
+.ca-cl.hit{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)} .ca-cl.hit .fl,.ca-cl.miss .fl,.ca-cl.fp .fl{opacity:1}
+.ca-cl.miss{border-color:var(--d14);border-style:dashed;background:color-mix(in srgb,var(--d14) 10%,transparent)}
+.ca-cl.fp{border-color:var(--d3);border-style:dashed}
+.ca-why{grid-column:2/4;font-size:13.5px;margin-top:4px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--paper-tx) 6%,transparent)} .ca-why em{font-style:normal;font-weight:700;margin-right:4px}
+.ca-why small{display:block;margin-top:3px;opacity:.7}
+.ca-sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13.5px} .ca-sum span{padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--paper-tx) 8%,transparent)}
+.ca-go{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+@media(max-width:640px){.dl-card{padding:14px 16px} .dl-btns{width:100%} .dl-btns .btn{flex:1;text-align:center} .ca-doc{padding:12px} .ca-cl{grid-template-columns:24px 1fr 24px;font-size:14.5px;padding:8px 6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important} .rv{opacity:1;transform:none}}
 @media print{#bg,.nav,.buddy,.stage,.game{display:none} body{background:var(--bubble);color:#000} .rv{opacity:1;transform:none}}
 

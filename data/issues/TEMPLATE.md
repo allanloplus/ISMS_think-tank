@@ -33,8 +33,10 @@ TT.issue = {
   dialogue: [{ who: "arale", face: "surprised", text: "…" }, { who: "allan", face: "point", text: "…" }],
   lawUpdates: [{ date: "2026-12-05", st: "已發布", who: "公務機關", title: "…", reg: "G01", url: "https://…", v: "partial" }],
   lawWatch: [{ when: "2027 年初", title: "…", reg: "G09" }],
+  intelSay: "情資雷達標題旁阿拉雷的一句話(選填)",
   intel: [{ date: "2026-12-10", cat: "國內事件", hot: true, title: "…", summary: "…", action: "…", src: [{ n: "來源", u: "https://…" }], v: "ok" }],
   trends: [{ h: "趨勢標題", t: "一句說明" }],
+  intelDownload: { title: "11 月份資安情資紀錄下載", t: "一句說明", xlsx: "https://…/intel-2026-11.xlsx", xlsxLabel: "下載 11 月 Excel", board: "https://allanloplus.github.io/intelligence/" },  // 選填,見下
   game: { type: "遊戲模組代號", title: "…", tagline: "…", say: "標題旁的一句話(選填)", buddy: "阿拉雷的提示(選填)" /* 其餘由該遊戲模組定義 */ },
   feature: { /* 見下 */ },
   changelog: ["本期更新了什麼"]
@@ -42,6 +44,15 @@ TT.issue = {
 ```
 
 `who` 只有 `allan`、`arale`;`face` 是 `assets/img/chars/` 裡的表情名(smile、laugh、think、confused、surprised、point、wink、talk、explain、cry、cheer)。
+
+## intelDownload:每月情資紀錄下載
+
+月刊放上個月的「資安內外部情資蒐集紀錄」下載(來源:`https://allanloplus.github.io/intelligence/`)。
+有填就會出現在三個地方:情資雷達最上方的下載卡(錨點 `#intelDl`,可放進 `focusLinks`)、首頁「最新動態」右欄底部、訂閱信。
+
+- `xlsx`:當月 Excel 的直接下載網址,檔名規則 `downloads/intel-YYYY-MM.xlsx`(看板的 `data/index.json` 有清單)。
+- `board`:線上戰情看板。
+- 看板每天重新評估近 60 日的情資,所以不要在文字裡寫死「共幾則」。
 
 ## feature:本期宣導(區塊式)
 

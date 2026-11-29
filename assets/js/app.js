@@ -168,7 +168,8 @@
           <a class="lt-all" href="#external">看完整外部法規庫(${(TT.regs || []).length} 項,可依產業別查)→</a></div>
         <div class="lt-col news rv"><h3><i>🏢</i>近期重要資安情資<small>民間企業最關心</small></h3>
           <ul class="lt-list" id="ltNews">${news.map(newsRow).join("") || '<li class="lt-none">本期沒有新的資安情資。</li>'}</ul>
-          <a class="lt-all" href="#intel">看全部情資與建議行動(${I.intel.length} 則)→</a></div>
+          <a class="lt-all" href="#intel">看全部情資與建議行動(${I.intel.length} 則)→</a>
+          ${I.intelDownload && I.intelDownload.xlsx ? `<a class="lt-all lt-dl" href="${esc(I.intelDownload.xlsx)}" download>📥 ${esc(I.intelDownload.title)}(Excel)</a>` : ""}</div>
       </div>`;
     more("#ltLaw"); more("#ltNews");
     const pane = (p) => { $("#ltGrid").className = "lt-grid show-" + p; $$("#ltTabs button").forEach((b) => b.classList.toggle("on", b.dataset.pane === p)); };
@@ -523,10 +524,17 @@
   }
 
   /* ───────── 情資雷達 ───────── */
+  /* 每月情資紀錄下載(期別檔 intelDownload,選填):情資雷達最上方的下載卡,最新動態右欄也放一行連結 */
+  function dlCard(D) {
+    return `<div class="dl-card rv" id="intelDl"><i>📥</i><div class="dl-tx"><b>${esc(D.title)}</b><span>${esc(D.t || "")}</span></div>
+      <div class="dl-btns">${D.xlsx ? `<a class="btn" href="${esc(D.xlsx)}" download>⬇️ ${esc(D.xlsxLabel || "下載 Excel")}</a>` : ""}${D.board ? `<a class="btn ghost" href="${esc(D.board)}" target="_blank" rel="noopener">📊 ${esc(D.boardLabel || "看戰情看板")} ↗</a>` : ""}</div></div>`;
+  }
   function renderIntel(I) {
-    if (!I.intel.length) return hideSec("intel");
+    if (!I.intel.length && !I.intelDownload) return hideSec("intel");
+    if (!I.intel.length) { $("#intel").innerHTML = secHead("情資雷達", "本期內外部資安議題情資", "", "arale", "surprised", "") + dlCard(I.intelDownload); return; }
     const cats = ["全部"].concat([...new Set(I.intel.map((x) => x.cat))]);
-    $("#intel").innerHTML = secHead("情資雷達", "本期內外部資安議題情資", "每則都附「對 ISMS 的建議行動」與來源連結。", "arale", "surprised", "這個月 KEV 清單超熱鬧,邊界設備要顧好!") + `
+    $("#intel").innerHTML = secHead("情資雷達", "本期內外部資安議題情資", "每則都附「對 ISMS 的建議行動」與來源連結。", "arale", "surprised", I.intelSay || "這個月 KEV 清單超熱鬧,邊界設備要顧好!") + `
+      ${I.intelDownload ? dlCard(I.intelDownload) : ""}
       <div class="trends rv">${I.trends.map((t, i) => `<div><i>${i + 1}</i><b>${esc(t.h)}</b><span>${esc(t.t)}</span></div>`).join("")}</div>
       <div class="tabs rv" id="intelTabs">${cats.map((c, i) => `<button class="${i ? "" : "on"}" data-c="${c}">${c}</button>`).join("")}</div>
       <div class="intel" id="intelList"></div>`;
