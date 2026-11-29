@@ -199,7 +199,8 @@ h1{font-size:clamp(32px,4.5vw,56px);font-weight:900;letter-spacing:-.01em}
 #specials{padding-top:26px} #specials .arcade{margin-top:0}
 /* 專刊:英雄區橫幅、導覽列入口、專刊區塊 */
 .sp-flag{display:flex;align-items:center;gap:12px;max-width:620px;margin:0 0 18px;padding:10px 16px 10px 10px;border-radius:18px;text-decoration:none;color:var(--tx);background:linear-gradient(100deg,rgba(var(--tc),.16),rgba(var(--yc),.14));border:1.5px solid var(--teal);box-shadow:0 6px 22px rgba(var(--tc),.18);transition:.2s}
-.sp-flag[hidden]{display:none} .sp-flag:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(var(--tc),.28)}
+.sp-flag[hidden]{display:none} .sp-flag:has(+.sp-flag.mini){margin-bottom:8px}
+.sp-flag.mini{padding:7px 14px 7px 8px;margin-bottom:8px;border-width:1px;box-shadow:none;background:rgba(var(--tc),.07)} .sp-flag.mini.end{margin-bottom:18px} .sp-flag.mini em{animation:none;padding:4px 8px;font-size:11px} .sp-flag.mini i{font-size:22px} .sp-flag.mini b{font-size:14.5px} .sp-flag.mini small{-webkit-line-clamp:1} .sp-flag:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(var(--tc),.28)}
 .sp-flag em{font:700 12px var(--fn);font-style:normal;letter-spacing:.06em;color:var(--on-accent);background:linear-gradient(135deg,var(--d3),var(--d14));padding:6px 10px;border-radius:10px;white-space:nowrap;animation:spPulse 2.4s infinite}
 @keyframes spPulse{50%{box-shadow:0 0 0 6px rgba(225,29,72,.15)}}
 .sp-flag i{font-style:normal;font-size:30px;line-height:1} .sp-flag span{flex:1;min-width:0;line-height:1.4} .sp-flag b{display:block;font-size:16px}
