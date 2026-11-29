@@ -1,0 +1,31 @@
+主旨:【Allan's ISMS智庫】專刊:弱點修補進入「3·14·60」倒數時代
+寄件人:ISMS智庫顧問 Allan Lo <isms@123hi.org>
+──────────────────────────────
+您好,
+
+Allan's ISMS智庫 發行了一期專刊:弱點處置期限評估指引(3/14/60 天)。
+
+■ 專刊主題
+弱點修補進入「3·14·60」倒數時代
+數發部資安署 115/11/6 訂定《各機關基於風險導向之弱點處置期限評估指引》——AI 讓攻擊變快,修補期限也跟著變明確。
+・四個指標把弱點分成 16 種類型,對應 3 天、14 天、60 天或待下次系統更新
+・期限自知悉日起算、以日曆天計;例外須經資訊(安)主管核准並留存紀錄
+・實務工具:Allan 顧問的「資安情資戰情看板」每天自動蒐集情資、比對 CISA KEV,並依表一預先算好兩種處置期限
+・附期限試算器與小遊戲「弱點急診室」,可直接拿來練習判定
+→ 完整解說:https://allanloplus.github.io/ISMS_think-tank/?issue=sp-202611-vuln-deadline#feature
+
+■ 本期小遊戲:弱點急診室
+你是今晚的值班資安官,8 個弱點送進急診——請在時限內判定處置期限!
+→ 玩一局(約 2 分鐘):https://allanloplus.github.io/ISMS_think-tank/?issue=sp-202611-vuln-deadline#game
+
+■ 進入智庫
+https://www.123hi.org/isms%E6%99%BA%E5%BA%AB
+(內部 ISMS 文件、外部法規庫、情資皆可搜尋)
+
+--
+ISMS智庫顧問 Allan Lo
+isms@123hi.org
+https://www.123hi.org
+
+您會收到這封信,是因為您是 Allan Lo 顧問的客戶,或曾申請訂閱並經同意。
+專刊為不定期發行。取消訂閱:{{UNSUBSCRIBE}}

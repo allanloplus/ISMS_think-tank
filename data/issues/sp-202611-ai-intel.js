@@ -184,14 +184,14 @@ window.TT = window.TT || {};
           { q: "要花多少錢?", a: "GitHub Actions 與 Pages(公開 repo)免費;Google Apps Script 在個人免費額度內;AI 開發依 Claude 的訂閱方案。若程式或資料不宜公開,要改用私有 repo,並重新評估費用。" },
           { q: "公開 repo 安全嗎?", a: "程式碼和資料都會公開,適合本案這種本來就公開的情資。權杖放在 Apps Script 的指令碼屬性,不寫進程式;客戶資產清單、內部弱點資訊這類機敏資料,不要放進公開 repo。" },
           { q: "為什麼不直接用 n8n?", a: "Allan 原本也會直接用 n8n。這次改讓 AI 寫程式、交給 GitHub 排程,代價是排程、監控、憑證的責任都要自己扛。延伸篇 2 有一張六題選擇表,幫你判斷該用平台還是寫程式。\n\n「工具會變,責任不會。」" },
-          { q: "這跟我們的 ISMS 有什麼關係?", a: "情資蒐集對應 ISO/IEC 27001:2022 附錄 A 5.7 威脅情資。本案系統自動填的「已知被利用、能否自動化利用、技術影響程度」,就是 11 月號介紹的弱點處置期限指引的指標;監控與補跑紀錄則可以當作控制措施「執行有效性」的佐證。" }
+          { q: "這跟我們的 ISMS 有什麼關係?", a: "情資蒐集對應 ISO/IEC 27001:2022 附錄 A 5.7 威脅情資。本案系統自動填的「已知被利用、能否自動化利用、技術影響程度」,就是弱點處置期限專刊介紹的指引指標;監控與補跑紀錄則可以當作控制措施「執行有效性」的佐證。" }
         ] },
 
         { type: "links", items: [
           { t: "📖 看完整個案 ↗", href: CASE },
           { t: "📊 情資戰情看板 ↗", href: "https://allanloplus.github.io/intelligence/" },
           { t: "💻 GitHub 原始碼 ↗", href: "https://github.com/allanloplus/intelligence" },
-          { t: "🚑 回顧 11 月號:弱點處置期限指引", href: "https://allanloplus.github.io/ISMS_think-tank/?issue=2026-11" }
+          { t: "🚑 專刊:弱點處置期限評估指引", href: "https://allanloplus.github.io/ISMS_think-tank/?issue=sp-202611-vuln-deadline" }
         ] }
       ]
     },
