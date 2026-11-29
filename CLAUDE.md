@@ -38,7 +38,7 @@
    - 每則情資附來源連結;只有媒體摘要、沒讀到原文者標 `v: "partial"`(畫面顯示「待覆核」)。
    - 第二手資料與官方原文衝突時,以官方原文為準並在回報中說明。
 3. **寫期別檔** `data/issues/<id>.js`,並在 `manifest.js` 的 `issues` 最前面加一行,**帶 `draft: true`**。
-   - 月刊 id `YYYY-MM`;專刊 id `sp-YYYYMM-主題代號` 並加 `kind: "special"`。
+   - 月刊 id `YYYY-MM`;專刊 id `sp-YYYYMM-主題代號` 並加 `kind: "special"`。`YYYYMM` 是**預定發刊月**;同一個月可以有多份專刊,以主題代號區分,`label` 也要加主題字樣(例「專刊 2026-11 弱點期限」),期別選單才分得出來。開草稿時先問 Allan 預定發刊日。
    - `feature` 用區塊式(`blocks`),不必改 `app.js`。只有需要專屬互動元件時才寫程式。
    - 月刊要有:`lawUpdates`、`lawWatch`、`intel`、`trends`、`game`、`dialogue`、`mailPoints`。專刊通常只要 `feature`。
    - **首頁「最新動態」**:左欄 `lawUpdates`(每筆要有日期、狀態、適用對象、官方連結,並以 `reg` 對應法規庫);右欄自動取 `intel` 中非「法規政策/標準動態」者。新異動加在最前面,超過約一年的舊項目移除。
