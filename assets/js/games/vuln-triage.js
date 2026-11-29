@@ -7,7 +7,10 @@
   TT.games = TT.games || {};
   TT.games["vuln-triage"] = {
     mount(root, cfg, TT) {
-      const { esc, face } = TT.util, V = TT.vuln, table = TT.issue.feature.table, ind = TT.issue.feature.indicators;
+      const { esc, face } = TT.util, V = TT.vuln, FT = TT.issue.feature || {};
+      // 判定表:專刊(弱點指引)讀本期宣導的表一;其他期別由遊戲設定自帶
+      const table = cfg.table || FT.table, ind = cfg.indicators || FT.indicators, hasCalc = !!FT.table;
+      const back = cfg.back || { t: "回去看指引", href: "#feature" };
       const KEY = "tt-best-" + TT.issue.id;
       const best = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
       const save = (n) => { try { if (n > best()) localStorage.setItem(KEY, n); } catch (e) {} };
@@ -59,13 +62,13 @@
       function finish() {
         const pct = right / deck.length, prev = best(); save(score);
         const R = pct >= 0.85 ? ["首席資安官", "laugh", "判斷又快又準!可以直接來當我的稽核夥伴了。"]
-          : pct >= 0.6 ? ["值班資安官", "smile", "觀念正確!再熟悉一下表一,3 天的類型別漏掉。"]
-          : ["實習資安員", "think", "別灰心,回上面用試算器多練幾次,口訣是:曝露、已被利用、可自動化、完全控制。"];
+          : pct >= 0.6 ? ["值班資安官", "smile", "觀念正確!再熟悉一下判定表,3 天的類型別漏掉。"]
+          : ["實習資安員", "think", (hasCalc ? "別灰心,回上面用試算器多練幾次," : "別灰心,再玩一次就會抓到訣竅,") + "口訣是:曝露、已被利用、可自動化、完全控制。"];
         const share = `我在「Allan's ISMS智庫」${TT.issue.label}小遊戲〈${cfg.title}〉拿到 ${score} 分(${right}/${deck.length}),稱號:${R[0]}!你也來挑戰 → ${TT.manifest.home || location.origin + location.pathname}`;
         root.innerHTML = `<div class="g-end"><img class="g-char" src="${face("allan", R[1])}" alt="">
           <div><div class="g-rank">${R[0]}</div><div class="g-final"><b>${score}</b> 分 · 答對 ${right} / ${deck.length}${score > prev && prev ? " · 🎉 刷新紀錄" : ""}</div>
           <p class="g-say"><b>Allan 顧問:</b>${R[2]}</p>
-          <div class="g-btns"><button class="btn big" id="gAgain">再玩一次 ↻</button><button class="btn ghost" id="gShare">複製成績分享</button><a class="btn ghost" href="#feature">回去看指引</a></div></div></div>`;
+          <div class="g-btns"><button class="btn big" id="gAgain">再玩一次 ↻</button><button class="btn ghost" id="gShare">複製成績分享</button><a class="btn ghost" href="${esc(back.href)}" ${/^https?:/.test(back.href) ? 'target="_blank" rel="noopener"' : ""}>${esc(back.t)}</a></div></div></div>`;
         root.querySelector("#gAgain").onclick = start;
         root.querySelector("#gShare").onclick = (e) => {
           const done = () => (e.target.textContent = "已複製 ✓");
