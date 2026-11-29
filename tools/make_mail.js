@@ -44,6 +44,8 @@ if (news.length) {
   news.forEach(({ x }) => L.push(`・${md(x.date)}[${x.cat}]${x.title}`));
   L.push(`→ 全部情資與建議行動:${base}#intel`, ``);
 }
+const DL = I.intelDownload;   // 選填:每月情資紀錄下載
+if (DL) L.push(`■ ${DL.title}`, DL.t || "", ...(DL.xlsx ? [`→ 下載 Excel:${DL.xlsx}`] : []), ...(DL.board ? [`→ 線上戰情看板:${DL.board}`] : []), ``);
 if (I.game) L.push(`■ 本期小遊戲:${I.game.title}`, I.game.tagline, `→ 玩一局(約 2 分鐘):${base}#game`, ``);
 L.push(`■ 進入智庫`, `${HOME}`, `(內部 ISMS 文件、外部法規庫、情資皆可搜尋)`, ``);
 L.push(`--`, `${C.title} ${C.name}`, C.email, C.web, ``);
@@ -100,6 +102,12 @@ ${!laws.length ? "" : card("🏛️", "近期法令法規異動", "政府機關�
 ${!news.length ? "" : card("🏢", "近期重要資安情資", "民間企業必看", K.teal, K.tealBg,
   news.map(({ x, i }) => row(x.date, x.hot ? "#e11d48" : K.teal, `${badge(x.cat, K.tealBg, K.teal)}${x.hot ? " " + badge("重點", "#ffe4e6", "#e11d48") : ""}<br><a href="${e(base + "#intel-" + i)}" style="color:${K.ink};font-weight:bold;text-decoration:none">${e(x.title)}</a>`)).join(""),
   [base + "#intel", "看全部情資與建議行動"])}
+
+${!DL ? "" : `<tr><td style="padding:22px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${K.tealBg};border:1px solid ${K.line};border-left:5px solid ${K.teal};border-radius:14px"><tr><td style="${F}padding:16px 20px">
+ <div style="font-size:18px;font-weight:bold;color:${K.navy}">📥 ${e(DL.title)}</div>
+ ${DL.t ? `<div style="font-size:14.5px;line-height:1.7;color:${K.ink};margin:6px 0 12px">${e(DL.t)}</div>` : ""}
+ ${DL.xlsx ? btn(DL.xlsx, "⬇️ 下載 Excel", K.teal) : ""}${DL.board ? btn(DL.board, "📊 線上戰情看板", "#e8eef9", K.navy) : ""}
+</td></tr></table></td></tr>`}
 
 ${!I.game ? "" : `<tr><td style="padding:22px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${K.amberBg};border:2px dashed #f59e0b;border-radius:14px"><tr><td style="${F}padding:18px 20px">
  <div style="font-size:19px;font-weight:bold;color:${K.navy}">🎮 本期小遊戲:${e(I.game.title)}</div>
