@@ -74,6 +74,20 @@ feature: {
 | `say` | 角色旁白 | `who?`, `face?`, `t` |
 | `links` | 一排連結按鈕 | `items: [{ t, href }]` |
 
+敘事與互動區塊(2026-12 AI 開發個案專刊起;不必寫程式,填資料即可):
+
+| type | 用途 | 欄位 |
+|---|---|---|
+| `chat` | 聊天紀錄式對話(Allan 在右、阿拉雷在左) | `h?`, `items: [{ who, face?, name?, t, note? }]`;`note` 是泡泡下方的小註解 |
+| `timeline` | 可展開的時間軸/集數 | `h?`, `t?`, `items: [{ tag, tone?, date?, h, t, quote?, href? }]`;`tone`:`p` 青、`d` 藍、`c` 橘、`a` 紅、`x` 黃(對應 PDCA) |
+| `flow` | 可點選的流程圖(點一格看說明) | `h?`, `t?`, `items: [{ icon, h, s?, t }]`, `loop?: { icon, h, s?, t }`(下方虛線框,表示監控/回饋) |
+| `toggle` | 頁籤切換對照(前後、兩種寫法) | `h?`, `t?`, `tabs: [{ t, body, note?, tone? }]`;`body` 以深色框原樣顯示(保留換行) |
+| `quiz` | 選擇題測驗,答完顯示分數、角色表情與「複製成績分享」 | `h?`, `t?`, `items: [{ q, opts: [{ t, ok?, why }] }]` |
+| `worksheet` | 填空產生器(讀者填寫 → 組成一段文字 → 複製) | `h?`, `t?`, `title?`(輸出的第一段), `fields: [{ label, out?, ph?, ex?, hint? }]`;`ex` 是「填入範例」的內容;資料不會送出 |
+
+任何區塊都可加 `id`(例 `id: "quiz"`),就能用 `focusLinks` 的 `href: "#quiz"` 直接跳過去。
+`table` 在手機上會自動改成一列一張卡。
+
 所有文字都是純文字(會自動跳脫 HTML)。需要互動元件(試算器之類)時才另外寫程式;
 2026-11 的弱點指引就是這種專用版型(期別檔沒有 `blocks`)。
 

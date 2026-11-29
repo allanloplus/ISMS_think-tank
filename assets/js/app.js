@@ -199,18 +199,91 @@
       numbers: (b) => `<div class="countdown rv" style="grid-template-columns:repeat(${Math.min(4, b.items.length)},1fr)">${b.items.map((x) => `<div class="cd ${x.color || "d0"}"><b>${esc(x.n)}</b><span>${esc(x.unit || "")}</span><em>${esc(x.label || "")}</em></div>`).join("")}</div>`,
       list: (b) => `<div class="card rv">${H(b)}<ul class="ticks">${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`,
       steps: (b) => `<div class="card rv">${H(b)}<ol class="b-steps">${b.items.map((x) => `<li><b>${esc(x.h)}</b>${x.t ? `<span>${esc(x.t)}</span>` : ""}</li>`).join("")}</ol></div>`,
-      table: (b) => `<div class="card rv tbl-wrap">${H(b)}<div class="tbl-scroll"><table class="tbl b-tbl"><thead><tr>${b.head.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`,
+      table: (b) => `<div class="card rv tbl-wrap">${H(b)}<div class="tbl-scroll"><table class="tbl b-tbl"><thead><tr>${b.head.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((x, k) => `<td data-h="${esc(b.head[k] || "")}">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`,
       callout: (b) => `<p class="note rv ${b.tone === "warn" ? "warn" : ""}">${b.h ? `<b>${esc(b.h)}:</b>` : ""}${esc(b.t)}</p>`,
       compare: (b) => `<div class="b-two rv">${[["ok", b.left], ["ng", b.right]].map(([c, s]) => `<div class="card b-cmp ${c}"><h3>${esc(s.h)}</h3><ul>${s.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>`,
       faq: (b) => `<div class="card rv">${H(b)}<div class="parties">${b.items.map((x) => `<details><summary>${esc(x.q)}</summary>${P(x.a)}</details>`).join("")}</div></div>`,
       actions: (b) => `<div class="card rv todo">${H(b)}<div class="todo-list">${b.items.map((a) => `<label><input type="checkbox"><span>${a.who ? `<em>${esc(a.who)}</em>` : ""}${esc(a.text)}${a.doc ? ` <a href="#" data-doc="${esc(a.doc)}">${esc(a.doc)} ↗</a>` : ""}</span></label>`).join("")}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ""}</div>`,
       say: (b) => `<div class="aside-say ${b.who || "arale"} rv b-say"><img src="${face(b.who || "arale", b.face || "explain")}" alt="${NAMES[b.who || "arale"]}"><span>${esc(b.t)}</span></div>`,
-      links: (b) => `<div class="focus-links rv">${b.items.map((l) => `<a class="btn ghost" href="${esc(l.href)}" ${ext(l.href)}>${esc(l.t)}</a>`).join("")}</div>`
+      links: (b) => `<div class="focus-links rv">${b.items.map((l) => `<a class="btn ghost" href="${esc(l.href)}" ${ext(l.href)}>${esc(l.t)}</a>`).join("")}</div>`,
+      /* ── 敘事與互動區塊(2026-12 專刊起;寫法見 TEMPLATE.md) ── */
+      chat: (b) => `<div class="card rv b-chat">${H(b)}${b.items.map((x) => `<div class="b-msg ${x.who === "allan" ? "me" : "ai"}"><img src="${face(x.who, x.face || (x.who === "allan" ? "talk" : "explain"))}" alt=""><div><small>${esc(x.name || NAMES[x.who])}</small><p>${esc(x.t)}</p>${x.note ? `<em>${esc(x.note)}</em>` : ""}</div></div>`).join("")}</div>`,
+      timeline: (b) => `<div class="card rv b-tl">${H(b)}${b.t ? P(b.t) : ""}<ol>${b.items.map((x) => `<li class="tl-${esc(x.tone || "p")}"><i>${esc(x.tag)}</i><details><summary><small>${esc(x.date || "")}</small><b>${esc(x.h)}</b></summary>${P(x.t)}${x.quote ? `<blockquote>${esc(x.quote)}</blockquote>` : ""}${x.href ? `<a href="${esc(x.href)}" ${ext(x.href)}>看這一集原文 ↗</a>` : ""}</details></li>`).join("")}</ol></div>`,
+      flow: (b) => `<div class="card rv b-flow">${H(b)}${b.t ? P(b.t) : ""}<div class="fl-row">${b.items.map((x, i) => `<button type="button" class="fl-n${i ? "" : " on"}" data-i="${i}"><i>${esc(x.icon || "•")}</i><b>${esc(x.h)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</button>`).join('<span class="fl-ar" aria-hidden="true">→</span>')}</div>${b.loop ? `<div class="fl-loop"><span aria-hidden="true">⤴ 盯著整條管線</span><button type="button" class="fl-n" data-i="${b.items.length}"><i>${esc(b.loop.icon || "↺")}</i><b>${esc(b.loop.h)}</b>${b.loop.s ? `<small>${esc(b.loop.s)}</small>` : ""}</button></div>` : ""}<div class="fl-d">${b.items.concat(b.loop ? [b.loop] : []).map((x, i) => `<div data-i="${i}" ${i ? "hidden" : ""}><b>${esc(x.icon || "")} ${esc(x.h)}</b>${P(x.t)}</div>`).join("")}</div><p class="muted small fl-tip">👆 點上面任一格看說明</p></div>`,
+      toggle: (b) => `<div class="card rv b-tg">${H(b)}${b.t ? P(b.t) : ""}<div class="tg-tabs">${b.tabs.map((x, i) => `<button type="button" class="${i ? "" : "on"}" data-i="${i}">${esc(x.t)}</button>`).join("")}</div>${b.tabs.map((x, i) => `<div class="tg-p" data-i="${i}" ${i ? "hidden" : ""}><pre>${esc(x.body)}</pre>${x.note ? `<p class="note ${x.tone === "warn" ? "warn" : ""}">${esc(x.note)}</p>` : ""}</div>`).join("")}</div>`,
+      quiz: (b) => `<div class="card rv b-quiz" data-n="${b.items.length}">${H(b)}${b.t ? P(b.t) : ""}${b.items.map((x, i) => `<div class="qz"><p class="qz-q"><i>Q${i + 1}</i>${esc(x.q)}</p><div class="qz-o">${x.opts.map((o, k) => `<button type="button" data-k="${k}" data-ok="${o.ok ? 1 : 0}">${esc(o.t)}</button>`).join("")}</div><div class="qz-why" hidden>${x.opts.map((o) => `<p>${esc(o.why || "")}</p>`).join("")}</div></div>`).join("")}<div class="qz-end" hidden><img alt=""><div><b></b><p></p><button type="button" class="btn ghost qz-copy">複製成績分享</button> <button type="button" class="btn ghost qz-again">再玩一次</button></div></div></div>`,
+      worksheet: (b) => `<div class="card rv b-ws" data-title="${esc(b.title || "")}">${H(b)}${b.t ? P(b.t) : ""}<div class="ws-f">${b.fields.map((x, i) => `<label><span><i>${i + 1}</i>${esc(x.label)}</span><textarea rows="2" data-label="${esc(x.out || x.label)}" data-ex="${esc(x.ex || "")}" placeholder="${esc(x.ph || "")}"></textarea>${x.hint ? `<small>💡 ${esc(x.hint)}</small>` : ""}</label>`).join("")}</div><div class="ws-btns"><button type="button" class="btn ws-make">產生交代內容</button><button type="button" class="btn ghost ws-ex">填入範例</button><button type="button" class="btn ghost ws-clr">清空</button></div><div class="ws-out" hidden><pre></pre><button type="button" class="btn ghost ws-copy">複製</button></div></div>`
     };
     const s = F.say || {};
     $("#feature").innerHTML = secHead(F.tag || "本期宣導", F.title, [F.issuer, F.issued].filter(Boolean).join(" · "), s.t ? s.who || "allan" : null, s.face || "point", s.t)
-      + `<div class="blocks">${F.blocks.map((b) => (R[b.type] ? R[b.type](b) : `<p class="note warn">未知的區塊種類:${esc(b.type)}</p>`)).join("")}</div>`
+      + `<div class="blocks">${F.blocks.map((b) => (R[b.type] ? R[b.type](b).replace(/^<(\w+)/, (m, t) => (b.id ? `<${t} id="${esc(b.id)}"` : m)) : `<p class="note warn">未知的區塊種類:${esc(b.type)}</p>`)).join("")}</div>`
       + (F.sourceNote ? `<p class="muted small rv" style="margin-top:14px">${esc(F.sourceNote)}</p>` : "");
+    bindBlocks($("#feature"));
+  }
+
+  /* 互動區塊的行為(flow / toggle / quiz / worksheet) */
+  function bindBlocks(root) {
+    const copy = (t, btn) => {
+      const ok = () => { const o = btn.textContent; btn.textContent = "已複製 ✓"; setTimeout(() => (btn.textContent = o), 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => prompt("請手動複製:", t));
+      else prompt("請手動複製:", t);
+    };
+    $$(".b-flow", root).forEach((box) => box.addEventListener("click", (e) => {
+      const n = e.target.closest(".fl-n"); if (!n) return;
+      $$(".fl-n", box).forEach((x) => x.classList.toggle("on", x === n));
+      $$(".fl-d>div", box).forEach((d) => (d.hidden = d.dataset.i !== n.dataset.i));
+    }));
+    $$(".b-tg", root).forEach((box) => box.addEventListener("click", (e) => {
+      const n = e.target.closest(".tg-tabs button"); if (!n) return;
+      $$(".tg-tabs button", box).forEach((x) => x.classList.toggle("on", x === n));
+      $$(".tg-p", box).forEach((d) => (d.hidden = d.dataset.i !== n.dataset.i));
+    }));
+    $$(".b-quiz", root).forEach((box) => {
+      const total = +box.dataset.n, end = $(".qz-end", box);
+      const reset = () => {
+        $$(".qz", box).forEach((q) => { q.classList.remove("done"); $$(".qz-o button", q).forEach((b) => { b.disabled = false; b.className = ""; }); $(".qz-why", q).hidden = true; });
+        end.hidden = true; box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      };
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest(".qz-o button");
+        if (b) {
+          const q = b.closest(".qz"); if (q.classList.contains("done")) return;
+          const right = b.dataset.ok === "1";
+          q.classList.add("done"); q.dataset.ok = right ? 1 : 0;
+          $$(".qz-o button", q).forEach((x) => { x.disabled = true; if (x.dataset.ok === "1") x.className = "right"; });
+          if (!right) b.className = "wrong";
+          const w = $(".qz-why", q); w.hidden = false; $$("p", w).forEach((p, k) => (p.hidden = String(k) !== b.dataset.k));
+          if (TT.buddy) TT.buddy(right ? "cheer" : "cry", right ? "答對了!你很會驗收喔!" : "嗚……這招我(AI)最常被抓包,看一下解說!");
+          const done = $$(".qz.done", box);
+          if (done.length === total) {
+            const sc = done.filter((x) => x.dataset.ok === "1").length, good = sc >= total - 1;
+            $("img", end).src = face(good ? "allan" : "arale", good ? "laugh" : "confused");
+            $("b", end).textContent = `${sc} / ${total} 題答對`;
+            $("p", end).textContent = sc === total ? "滿分!你已經是合格的「AI 驗收官」了。" : good ? "很不錯!錯的那題,回原個案看對應的那一集。" : "AI 說完成,不等於真的在運作——把解說再看一次吧!";
+            end.hidden = false; end.dataset.sc = sc;
+          }
+          return;
+        }
+        if (e.target.closest(".qz-again")) return reset();
+        const c = e.target.closest(".qz-copy");
+        if (c) copy(`我在 Allan's ISMS智庫專刊的「AI 驗收官」測驗答對 ${end.dataset.sc}/${total} 題!你也來試試:${TT.manifest.home || TT.manifest.url}`, c);
+      });
+    });
+    $$(".b-ws", root).forEach((box) => {
+      const tas = $$("textarea", box), out = $(".ws-out", box);
+      box.addEventListener("click", (e) => {
+        if (e.target.closest(".ws-ex")) { tas.forEach((t) => (t.value = t.dataset.ex)); out.hidden = true; return; }
+        if (e.target.closest(".ws-clr")) { tas.forEach((t) => (t.value = "")); out.hidden = true; return; }
+        if (e.target.closest(".ws-make")) {
+          const parts = tas.filter((t) => t.value.trim()).map((t) => `【${t.dataset.label}】\n${t.value.trim()}`);
+          $("pre", out).textContent = parts.length ? (box.dataset.title ? box.dataset.title + "\n\n" : "") + parts.join("\n\n") : "(還沒有填任何一格喔!至少填「現況」和「怎麼知道做對了」。)";
+          out.hidden = false;
+          if (TT.buddy) TT.buddy(parts.length >= 4 ? "cheer" : "think", parts.length >= 4 ? "這樣交代,我就知道哪裡能放手、哪裡不能碰了!" : "再多填幾格,尤其是「不能碰什麼、為什麼」。");
+          return;
+        }
+        const c = e.target.closest(".ws-copy"); if (c) copy($("pre", out).textContent, c);
+      });
+    });
   }
 
   /* ───────── 本期宣導 ───────── */
@@ -474,7 +547,7 @@
     (TT.regs || []).forEach((r) => { const s = (TT.sectors || []).find((x) => x.id === r.sector) || {}; add({ scope: "external", kind: s.name || "法規", title: r.title, tags: r.auth + " " + (r.tags || []).join(" "), text: r.points.join(" "), go: () => openReg(r.id) }); });
     (I.lawUpdates || []).forEach((u) => add({ scope: "external", kind: "法規異動 · " + u.st, title: u.title, tags: u.date + " " + u.who, text: u.who + " " + u.st + " " + u.date, go: () => (u.reg ? openReg(u.reg) : jump("#latest")) }));
     I.intel.forEach((x, i) => add({ scope: "intel", kind: x.cat, title: x.title, tags: x.date, text: x.summary + " " + x.action, go: () => jump("#intel-" + i) }));
-    if (F.blocks) add({ scope: "issue", kind: "本期宣導", title: F.title, tags: (F.tags || []).join(" "), text: JSON.stringify(F.blocks).replace(/[\[\]{}":,\\]+|\b(type|items|rows|head|icon|color|face|who|href|cols|tone|doc)\b/g, " "), go: () => jump("#feature") });
+    if (F.blocks) add({ scope: "issue", kind: "本期宣導", title: F.title, tags: (F.tags || []).join(" "), text: JSON.stringify(F.blocks).replace(/[\[\]{}":,\\]+|\b(type|items|rows|head|icon|color|face|who|href|cols|tone|doc|tag|tabs|body|opts|ok|why|fields|label|ph|ex|hint|out|loop|note|name|quote|date|true|false)\b/g, " "), go: () => jump("#feature") });
     else {
       add({ scope: "issue", kind: "本期宣導", title: F.title, tags: "弱點 修補 期限 KEV 3天 14天 60天", text: [F.why, F.basis, F.definition].concat(F.scope, F.indicators.map((x) => x.name + x.q + x.tip), F.rules.map((r) => r.h + r.t)).join(" "), go: () => jump("#feature") });
       F.mitigations.forEach((m) => add({ scope: "issue", kind: "補償性控制", title: m.name, text: m.text, go: () => jump("#feature .mit") }));
