@@ -196,7 +196,7 @@
     const R = {
       text: (b) => `<div class="card rv">${H(b)}${P(b.t)}</div>`,
       cards: (b) => `${b.h ? `<h3 class="sub rv">${esc(b.h)}</h3>` : ""}<div class="b-cards rv" style="--n:${b.cols || Math.min(3, b.items.length)}">${b.items.map((x) => `<div class="card">${x.icon ? `<i class="b-ico">${esc(x.icon)}</i>` : ""}<h3>${esc(x.h)}</h3>${P(x.t)}</div>`).join("")}</div>`,
-      numbers: (b) => `<div class="countdown rv" style="grid-template-columns:repeat(${Math.min(4, b.items.length)},1fr)">${b.items.map((x) => `<div class="cd ${x.color || "d0"}"><b>${esc(x.n)}</b><span>${esc(x.unit || "")}</span><em>${esc(x.label || "")}</em></div>`).join("")}</div>`,
+      numbers: (b) => `<div class="countdown b-num rv" style="--n:${Math.min(4, b.items.length)}">${b.items.map((x) => `<div class="cd ${x.color || "d0"}"><b>${esc(x.n)}</b><span>${esc(x.unit || "")}</span><em>${esc(x.label || "")}</em></div>`).join("")}</div>`,
       list: (b) => `<div class="card rv">${H(b)}<ul class="ticks">${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`,
       steps: (b) => `<div class="card rv">${H(b)}<ol class="b-steps">${b.items.map((x) => `<li><b>${esc(x.h)}</b>${x.t ? `<span>${esc(x.t)}</span>` : ""}</li>`).join("")}</ol></div>`,
       table: (b) => `<div class="card rv tbl-wrap">${H(b)}<div class="tbl-scroll"><table class="tbl b-tbl"><thead><tr>${b.head.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((x, k) => `<td data-h="${esc(b.head[k] || "")}">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`,
