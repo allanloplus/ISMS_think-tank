@@ -38,7 +38,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .nav-search:hover{border-color:var(--teal);color:var(--hi)}
 kbd{font:12px var(--fn);border:1px solid var(--line);border-radius:5px;padding:0 6px}
 .issue-sel{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 6px 3px 12px;background:rgba(var(--ovc),.04)}
-.issue-sel select{background:none;border:0;color:var(--teal);font:inherit;font-size:13.5px;font-weight:700;outline:0;cursor:pointer;max-width:150px} .issue-sel select:disabled{opacity:1;cursor:default;appearance:none;padding-right:6px} .issue-sel option{color:var(--bubble-tx)}
+.issue-sel select{background:none;border:0;color:var(--teal);font:inherit;font-size:13.5px;font-weight:700;outline:0;cursor:pointer;max-width:150px} .issue-sel select:disabled{opacity:1;cursor:default;appearance:none;padding-right:6px} .issue-sel option,.issue-sel optgroup{color:var(--paper-tx);background:var(--paper)}
 .pastbar{position:fixed;top:59px;left:0;right:0;z-index:49;background:var(--yel);color:var(--on-yel);text-align:center;font-size:14px;padding:7px 14px;font-weight:500} .pastbar a{color:var(--on-yel);font-weight:700;margin-left:8px;white-space:nowrap} body.past .hero{padding-top:150px}
 .nav-burger{display:none;width:40px;height:40px;flex-direction:column;gap:5px;align-items:center;justify-content:center}
 .nav-burger i{width:20px;height:2px;background:var(--hi);border-radius:2px}
@@ -197,6 +197,31 @@ h1{font-size:clamp(32px,4.5vw,56px);font-weight:900;letter-spacing:-.01em}
 .pastbar.draft{background:var(--d3);color:#fff} .pastbar.draft a{color:#fff} .pastbar.special{background:var(--teal);color:var(--on-accent)} .pastbar.special a{color:var(--on-accent)}
 .lt-none{display:block!important;color:var(--mut);font-size:14px;padding:14px 8px}
 #specials{padding-top:26px} #specials .arcade{margin-top:0}
+/* 專刊:英雄區橫幅、導覽列入口、專刊區塊 */
+.sp-flag{display:flex;align-items:center;gap:12px;max-width:620px;margin:0 0 18px;padding:10px 16px 10px 10px;border-radius:18px;text-decoration:none;color:var(--tx);background:linear-gradient(100deg,rgba(var(--tc),.16),rgba(var(--yc),.14));border:1.5px solid var(--teal);box-shadow:0 6px 22px rgba(var(--tc),.18);transition:.2s}
+.sp-flag[hidden]{display:none} .sp-flag:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(var(--tc),.28)}
+.sp-flag em{font:700 12px var(--fn);font-style:normal;letter-spacing:.06em;color:var(--on-accent);background:linear-gradient(135deg,var(--d3),var(--d14));padding:6px 10px;border-radius:10px;white-space:nowrap;animation:spPulse 2.4s infinite}
+@keyframes spPulse{50%{box-shadow:0 0 0 6px rgba(225,29,72,.15)}}
+.sp-flag i{font-style:normal;font-size:30px;line-height:1} .sp-flag span{flex:1;min-width:0;line-height:1.4} .sp-flag b{display:block;font-size:16px}
+.sp-flag small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--mut)} .hero-text{min-width:0} .sp-flag u{text-decoration:none;font-weight:700;color:var(--teal);white-space:nowrap;font-size:14px}
+.nav-links .nav-sp{color:var(--teal);font-weight:700} .nav-sp sup{font:700 9.5px var(--fn);color:#fff;background:var(--d3);border-radius:6px;padding:1px 4px;margin-left:3px;vertical-align:super}
+.sp-box h3{font-size:20px} .sp-box h3 small{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}
+.sp-list{display:grid;gap:14px;margin-top:12px}
+.sp-card{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:18px 22px;border-radius:20px;text-decoration:none;color:var(--tx);background:var(--card-bg);border:1px solid var(--line);border-left:6px solid var(--teal);box-shadow:0 2px 14px rgba(var(--shc),.1);transition:.2s}
+a.sp-card:hover{transform:translateY(-3px);box-shadow:var(--sh)} .sp-card.on{border-left-color:var(--yel)}
+.sp-card>i{font-style:normal;font-size:44px;line-height:1} .sp-card small{font-size:12.5px;color:var(--mut)} .sp-card b{display:block;font-size:19px;line-height:1.35;margin:2px 0} .sp-card p{margin:0;font-size:14px;color:var(--tx2)}
+.sp-new{font:700 10.5px var(--fn);font-style:normal;color:#fff;background:var(--d3);border-radius:6px;padding:1px 6px;margin-left:4px}
+.sp-go{font-weight:700;color:var(--on-accent);background:linear-gradient(135deg,var(--teal),var(--teal2));padding:9px 18px;border-radius:99px;white-space:nowrap} .sp-card.on .sp-go{background:none;color:var(--mut);border:1px solid var(--line)}
+.nav-links a{white-space:nowrap}
+@media(min-width:1021px) and (max-width:1460px){
+  .nav{gap:12px} .nav-links{gap:0} .nav-links a{padding:6px 8px;font-size:14px}
+  .nav-search span,.nav-search kbd,.issue-sel>span{display:none} .nav-search{padding:8px 10px}
+}
+@media(min-width:1021px) and (max-width:1200px){ .nav-links a{padding:6px 5px;font-size:13.5px} .brand{font-size:15px} .issue-sel select{max-width:118px} }
+@media(max-width:640px){
+  .sp-flag{gap:9px;padding:8px 10px 8px 8px;margin-bottom:14px} .sp-flag em{padding:5px 7px;font-size:11px} .sp-flag i{font-size:24px} .sp-flag b{font-size:14.5px} .sp-flag small{font-size:12px} .sp-flag u{display:none}
+  .sp-card{grid-template-columns:auto 1fr;padding:14px 16px;gap:4px 12px} .sp-card>i{font-size:34px;grid-row:span 1} .sp-card b{font-size:16.5px} .sp-go{grid-column:1/-1;justify-self:start;margin-top:8px;padding:7px 16px;font-size:14px}
+}
 /* FEATURE */
 .f-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
 .f-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}

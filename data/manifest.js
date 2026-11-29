@@ -1,6 +1,7 @@
 /* 期別清單(最新放最前面;每筆請維持單行,tools/publish.js 會用文字比對修改)
  * 欄位:id, label, topic(主題), game(小遊戲名稱,可無), gameIcon(emoji)
  *      kind: "special" = 專刊(不定期的單一主題;id 用 sp-YYYYMM-主題代號);省略 = 月刊
+ *      date: "YYYY-MM-DD" = 專刊發行日(45 天內標 NEW);blurb = 專刊一句話介紹(首頁橫幅與專刊區顯示)
  *      draft: true    = 草稿:不出現在任何清單,只能用 ?issue=<id> 直接開;發佈時由 tools/publish.js 拿掉
  * current:最新「已發佈的月刊」。首頁、分享縮圖、月刊訂閱信都跟著它,草稿與專刊不會動到它。 */
 window.TT = window.TT || {};
@@ -14,7 +15,7 @@ TT.manifest = {
   contact: { title: "ISMS智庫顧問", name: "Allan Lo", email: "isms@123hi.org", web: "https://www.123hi.org" },
   current: "2026-11",
   issues: [
-    { id: "sp-202611-ai-intel", label: "專刊 2026-11", topic: "AI 開發個案-資安情資蒐集自動化", kind: "special", icon: "🤖" },
+    { id: "sp-202611-ai-intel", label: "專刊 2026-11", topic: "AI 開發個案-資安情資蒐集自動化", kind: "special", icon: "🤖", date: "2026-11-29", blurb: "三天、全免費平台:AI 寫程式,人負責驗收。附交代工作產生器與 AI 驗收官測驗" },
     { id: "2026-11", label: "2026 年 11 月號", topic: "弱點處置期限評估指引", game: "弱點急診室", gameIcon: "🚑" }
   ]
 };
