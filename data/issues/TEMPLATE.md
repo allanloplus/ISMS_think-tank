@@ -84,6 +84,8 @@ feature: {
 | `quiz` | 選擇題測驗,答完顯示分數、角色表情與「複製成績分享」 | `h?`, `t?`, `items: [{ q, opts: [{ t, ok?, why }] }]` |
 | `worksheet` | 填空產生器(讀者填寫 → 組成一段文字 → 複製) | `h?`, `t?`, `title?`(輸出的第一段), `fields: [{ label, out?, ph?, ex?, hint? }]`;`ex` 是「填入範例」的內容;資料不會送出 |
 
+專用版型(沒有 `blocks` 的弱點指引)可以用 `feature.extra: [ …區塊… ]` 在行動清單後面接一般區塊。
+
 任何區塊都可加 `id`(例 `id: "quiz"`),就能用 `focusLinks` 的 `href: "#quiz"` 直接跳過去。
 `table` 在手機上會自動改成一列一張卡。
 

@@ -203,7 +203,8 @@
 
   /* ───────── 本期宣導:區塊式(feature.blocks)─────────
      新的月刊與專刊都用這種寫法:在期別檔列出一個個內容區塊,不必改程式。區塊種類見 data/issues/TEMPLATE.md。 */
-  function renderBlocks(F) {
+  /* list 有給時只回傳那些區塊的 HTML(給專用版型附加區塊用,見 feature.extra) */
+  function renderBlocks(F, list) {
     const P = (t) => String(t == null ? "" : t).split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
     const H = (b) => (b.h ? `<h3>${esc(b.h)}</h3>` : "");
     const ext = (h) => (/^https?:/.test(h) ? 'target="_blank" rel="noopener"' : "");
@@ -228,9 +229,11 @@
       quiz: (b) => `<div class="card rv b-quiz" data-n="${b.items.length}">${H(b)}${b.t ? P(b.t) : ""}${b.items.map((x, i) => `<div class="qz"><p class="qz-q"><i>Q${i + 1}</i>${esc(x.q)}</p><div class="qz-o">${x.opts.map((o, k) => `<button type="button" data-k="${k}" data-ok="${o.ok ? 1 : 0}">${esc(o.t)}</button>`).join("")}</div><div class="qz-why" hidden>${x.opts.map((o) => `<p>${esc(o.why || "")}</p>`).join("")}</div></div>`).join("")}<div class="qz-end" hidden><img alt=""><div><b></b><p></p><button type="button" class="btn ghost qz-copy">複製成績分享</button> <button type="button" class="btn ghost qz-again">再玩一次</button></div></div></div>`,
       worksheet: (b) => `<div class="card rv b-ws" data-title="${esc(b.title || "")}">${H(b)}${b.t ? P(b.t) : ""}<div class="ws-f">${b.fields.map((x, i) => `<label><span><i>${i + 1}</i>${esc(x.label)}</span><textarea rows="2" data-label="${esc(x.out || x.label)}" data-ex="${esc(x.ex || "")}" placeholder="${esc(x.ph || "")}"></textarea>${x.hint ? `<small>💡 ${esc(x.hint)}</small>` : ""}</label>`).join("")}</div><div class="ws-btns"><button type="button" class="btn ws-make">產生交代內容</button><button type="button" class="btn ghost ws-ex">填入範例</button><button type="button" class="btn ghost ws-clr">清空</button></div><div class="ws-out" hidden><pre></pre><button type="button" class="btn ghost ws-copy">複製</button></div></div>`
     };
+    const one = (b) => (R[b.type] ? R[b.type](b).replace(/^<(\w+)/, (m, t) => (b.id ? `<${t} id="${esc(b.id)}"` : m)) : `<p class="note warn">未知的區塊種類:${esc(b.type)}</p>`);
+    if (list) return `<div class="blocks">${list.map(one).join("")}</div>`;
     const s = F.say || {};
     $("#feature").innerHTML = secHead(F.tag || "本期宣導", F.title, [F.issuer, F.issued].filter(Boolean).join(" · "), s.t ? s.who || "allan" : null, s.face || "point", s.t)
-      + `<div class="blocks">${F.blocks.map((b) => (R[b.type] ? R[b.type](b).replace(/^<(\w+)/, (m, t) => (b.id ? `<${t} id="${esc(b.id)}"` : m)) : `<p class="note warn">未知的區塊種類:${esc(b.type)}</p>`)).join("")}</div>`
+      + `<div class="blocks">${F.blocks.map(one).join("")}</div>`
       + (F.sourceNote ? `<p class="muted small rv" style="margin-top:14px">${esc(F.sourceNote)}</p>` : "");
     bindBlocks($("#feature"));
   }
@@ -357,7 +360,8 @@
       <div class="todo-list">${F.actions.map((a) => `<label><input type="checkbox"><span><em>${esc(a.who)}</em>${esc(a.text)}${a.doc ? ` <a href="#" data-doc="${a.doc}">${a.doc} ↗</a>` : ""}</span></label>`).join("")}</div>
       <p class="note">🏢 <b>一般企業:</b>${esc(F.enterpriseNote)}</p>
       <p class="muted small">${esc(F.sourceNote)}</p>
-    </div>`;
+    </div>` + (F.extra ? renderBlocks(F, F.extra) : "");
+    if (F.extra) bindBlocks($("#feature"));
 
     const state = [1, 1, 1, 1];
     function upd() {
@@ -562,6 +566,7 @@
     (I.lawUpdates || []).forEach((u) => add({ scope: "external", kind: "法規異動 · " + u.st, title: u.title, tags: u.date + " " + u.who, text: u.who + " " + u.st + " " + u.date, go: () => (u.reg ? openReg(u.reg) : jump("#latest")) }));
     I.intel.forEach((x, i) => add({ scope: "intel", kind: x.cat, title: x.title, tags: x.date, text: x.summary + " " + x.action, go: () => jump("#intel-" + i) }));
     if (F.blocks) add({ scope: "issue", kind: "本期宣導", title: F.title, tags: (F.tags || []).join(" "), text: JSON.stringify(F.blocks).replace(/[\[\]{}":,\\]+|\b(type|items|rows|head|icon|color|face|who|href|cols|tone|doc|tag|tabs|body|opts|ok|why|fields|label|ph|ex|hint|out|loop|note|name|quote|date|true|false)\b/g, " "), go: () => jump("#feature") });
+    else if (F.extra) add({ scope: "issue", kind: "本期宣導", title: "資安情資戰情看板(Allan 顧問)", tags: "情資 看板 KEV SSVC 戰情 自動化 A.5.7", text: ((L) => JSON.stringify(L).replace(/[\[\]{}":,\\]+|\b(type|items|rows|head|icon|color|face|who|href|cols|tone|doc|tag|tabs|body|opts|ok|why|fields|label|ph|ex|hint|out|loop|note|name|quote|date|true|false)\b/g, " "))(F.extra), go: () => jump("#board") });
     else {
       add({ scope: "issue", kind: "本期宣導", title: F.title, tags: "弱點 修補 期限 KEV 3天 14天 60天", text: [F.why, F.basis, F.definition].concat(F.scope, F.indicators.map((x) => x.name + x.q + x.tip), F.rules.map((r) => r.h + r.t)).join(" "), go: () => jump("#feature") });
       F.mitigations.forEach((m) => add({ scope: "issue", kind: "補償性控制", title: m.name, text: m.text, go: () => jump("#feature .mit") }));
