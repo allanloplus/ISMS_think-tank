@@ -9,4 +9,4 @@
 
 目前期別:2026 年 11 月號 — 各機關基於風險導向之弱點處置期限評估指引(小遊戲:弱點急診室)。
 
-每月更新流程與資料結構見 [CLAUDE.md](CLAUDE.md)。「烏托邦機關」為模擬組織。
+出刊流程(草稿 → 調整 → 發佈)、月刊與專刊的資料結構見 [CLAUDE.md](CLAUDE.md) 與 [data/issues/TEMPLATE.md](data/issues/TEMPLATE.md)。「烏托邦機關」為模擬組織。

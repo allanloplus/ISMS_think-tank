@@ -133,6 +133,19 @@ h1{font-size:clamp(32px,4.5vw,56px);font-weight:900;letter-spacing:-.01em}
 .lt-watch{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(251,146,60,.08);border:1px dashed rgba(251,146,60,.5)} .lt-watch h4{margin:0 0 8px;font-size:14px;color:var(--d14)}
 .lt-watch ul{list-style:none;margin:0;padding:0;font-size:14px} .lt-watch li{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:5px 0;line-height:1.5} .lt-watch b{color:var(--d14);font-size:12.5px;padding-top:2px} .lt-watch a{color:var(--tx)}
 .lt-all{display:block;margin-top:14px;text-align:center;padding:10px;border-radius:12px;background:rgba(var(--ovc),.05);text-decoration:none;font-size:14px;font-weight:500} .lt-all:hover{background:rgba(var(--ovc),.1)}
+/* 區塊式本期宣導 */
+.blocks{display:grid;gap:16px} .blocks>*{margin:0} .blocks .card p:last-child{margin-bottom:0} .blocks>.sub{margin:10px 0 -4px}
+.b-cards{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:16px} .b-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.b-ico{font-style:normal;font-size:30px;display:block;margin-bottom:6px;line-height:1}
+.b-steps{list-style:none;margin:0;padding:0;counter-reset:bs} .b-steps li{counter-increment:bs;display:grid;grid-template-columns:38px 1fr;gap:2px 12px;padding:10px 0;border-top:1px dashed var(--line)} .b-steps li:first-child{border-top:0}
+.b-steps li::before{content:counter(bs);grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--on-accent);font:700 15px var(--fn)}
+.b-steps b{align-self:center} .b-steps span{grid-column:2;color:var(--tx2);font-size:14.5px}
+.tbl.b-tbl{min-width:0} .tbl.b-tbl th,.tbl.b-tbl td{text-align:left;padding:9px 12px;font-size:14.5px} .b-tbl th{font-size:13px} .b-tbl tr{cursor:default}
+.b-cmp{border-top:4px solid var(--ok)} .b-cmp.ng{border-top-color:var(--d3)} .b-cmp ul{margin:0;padding-left:20px} .b-cmp li{margin-bottom:6px}
+.note.warn{background:rgba(251,146,60,.12);border-left-color:var(--d14)} .b-say{max-width:none}
+.pastbar.draft{background:var(--d3);color:#fff} .pastbar.draft a{color:#fff} .pastbar.special{background:var(--teal);color:var(--on-accent)} .pastbar.special a{color:var(--on-accent)}
+.lt-none{display:block!important;color:var(--mut);font-size:14px;padding:14px 8px}
+#specials{padding-top:26px} #specials .arcade{margin-top:0}
 /* FEATURE */
 .f-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
 .f-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
@@ -306,7 +319,7 @@ h1{font-size:clamp(32px,4.5vw,56px);font-weight:900;letter-spacing:-.01em}
 /* RWD */
 @media(max-width:1020px){
   .hero{grid-template-columns:1fr;padding-top:96px;min-height:0} .stage{min-height:0;margin-top:10px}
-  .f-grid,.f-two,.eval,.intel,.lt-grid{grid-template-columns:1fr} .objs,.cia{grid-template-columns:1fr 1fr} .trends{grid-template-columns:1fr 1fr} .sectors{grid-template-columns:repeat(3,1fr)}
+  .f-grid,.f-two,.eval,.intel,.lt-grid,.b-two{grid-template-columns:1fr} .b-cards{grid-template-columns:1fr 1fr} .objs,.cia{grid-template-columns:1fr 1fr} .trends{grid-template-columns:1fr 1fr} .sectors{grid-template-columns:repeat(3,1fr)}
   .nav-links{position:fixed;top:60px;left:12px;right:12px;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px;display:none} .nav-links.open{display:flex} .nav-links a{font-size:16px;padding:10px 14px}
   .nav-burger{display:flex} .issue-sel{margin-left:auto} .issue-sel span{display:none} .nav-search span,.nav-search kbd{display:none}
 }
@@ -320,6 +333,7 @@ h1{font-size:clamp(32px,4.5vw,56px);font-weight:900;letter-spacing:-.01em}
 }
 @media(max-width:640px){
   html{scroll-padding-top:66px} body{font-size:15.5px}
+  .b-cards{grid-template-columns:1fr} .b-tbl th:first-child,.b-tbl th:last-child{width:auto} .b-tbl{table-layout:auto}
   .focus{margin:0 -10px;padding:10px 10px 2px} .focus h1{font-size:clamp(26px,7.7vw,30px)} .focus-links{gap:8px;margin-top:10px} .focus-links .btn{padding:8px 13px;font-size:13.5px}
   .hero-cta{gap:8px;margin-top:18px} .hero-cta a{flex:1 1 0;padding:10px;gap:8px;min-width:0} .hero-cta i{font-size:22px} .hero-cta b{font-size:14px} .hero-cta small{font-size:11px} .stats{margin-top:22px}
   /* 最新動態:手機用頁籤切換兩欄,一次只看一邊 */

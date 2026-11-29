@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """把整個智庫打包成單一 HTML 檔(可離線開啟、可用 Email / LINE 傳檔)。
-用法:python3 tools/build_single.py   →  dist/Allans-ISMS-ThinkTank-<期別>.html"""
-import base64, json, pathlib, re
+用法:python3 tools/build_single.py [期別]   →  dist/Allans-ISMS-ThinkTank-<期別>.html(不給期別 = manifest 的 current;專刊與草稿也可以打包)"""
+import base64, json, pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 html = (root / "index.html").read_text("utf8")
-cur = re.search(r'current:\s*"([^"]+)"', (root / "data/manifest.js").read_text("utf8")).group(1)
+cur = sys.argv[1] if len(sys.argv) > 1 else re.search(r'current:\s*"([^"]+)"', (root / "data/manifest.js").read_text("utf8")).group(1)
+assert (root / f"data/issues/{cur}.js").exists(), f"找不到 data/issues/{cur}.js"
 b64 = lambda p, mime: f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 chars = {p.stem: b64(p, "image/webp") for p in sorted((root / "assets/img/chars").glob("*.webp"))}
 # CSS
