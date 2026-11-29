@@ -34,7 +34,7 @@ TT.issue = {
   lawWatch: [{ when: "2027 年初", title: "…", reg: "G09" }],
   intel: [{ date: "2026-12-10", cat: "國內事件", hot: true, title: "…", summary: "…", action: "…", src: [{ n: "來源", u: "https://…" }], v: "ok" }],
   trends: [{ h: "趨勢標題", t: "一句說明" }],
-  game: { type: "遊戲模組代號", title: "…", tagline: "…" /* 其餘由該遊戲模組定義 */ },
+  game: { type: "遊戲模組代號", title: "…", tagline: "…", say: "標題旁的一句話(選填)", buddy: "阿拉雷的提示(選填)" /* 其餘由該遊戲模組定義 */ },
   feature: { /* 見下 */ },
   changelog: ["本期更新了什麼"]
 };

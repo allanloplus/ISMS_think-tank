@@ -396,7 +396,7 @@
 
   /* ───────── 小遊戲 ───────── */
   function renderGame(G) {
-    $("#game").innerHTML = secHead("本期小遊戲 · 每月換新", G.title, G.tagline, "arale", "cheer", "玩一局只要 2 分鐘,挑戰首席資安官!") + `<div class="game rv" id="gameRoot"></div>
+    $("#game").innerHTML = secHead("本期小遊戲 · 每月換新", G.title, G.tagline, "arale", "cheer", G.say || "玩一局只要 2 分鐘,挑戰首席資安官!") + `<div class="game rv" id="gameRoot"></div>
       <div class="arcade rv"><h3>🕹 歷期小遊戲 <small>每月一款,過去的都還能玩</small></h3><div class="arcade-list">${TT.pub.filter((m) => m.game).map((m) => {
         const here = m.id === TT.issue.id, latest = m.id === TT.manifest.current;
         return here ? `<span class="on"><i>${m.gameIcon || "🎮"}</i><b>${esc(m.game)}</b><small>${esc(m.label)} · 正在玩</small></span>`
@@ -635,7 +635,7 @@
       top: ["wink", "嗨!我是阿拉雷,點我可以直接搜尋智庫喔!"],
       latest: ["surprised", "公務機關看法規異動,企業看資安情資,都在這!"],
       feature: TT.issue.feature.blocks ? ["explain", "這是本期重點,往下慢慢看;行動清單可以直接打勾!"] : ["explain", "試試看試算器:把四個答案切一切,期限會跟著變!"],
-      game: ["cheer", "弱點急診室開張!看你能拿幾分~"],
+      game: ["cheer", (TT.issue.game && TT.issue.game.buddy) || "弱點急診室開張!看你能拿幾分~"],
       policy: ["think", "考考你:資安政策的四個原則是哪四個?"],
       internal: ["explain", "標「本期修訂」的文件,記得通知相關同仁重新閱讀。"],
       external: ["surprised", "切換上面的產業別,法規重點都不一樣喔!"],

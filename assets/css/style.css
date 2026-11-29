@@ -291,6 +291,7 @@ a.sp-card:hover{transform:translateY(-3px);box-shadow:var(--sh)} .sp-card.on{bor
 .g-opt{padding:16px 8px;border-radius:16px;border:2px solid;background:rgba(var(--shc),.3);transition:.15s}
 .g-opt b{font:700 34px/1 var(--fn);display:block} .g-opt span{font-size:13px}
 .g-opt.d3{border-color:var(--d3);color:var(--d3)} .g-opt.d14{border-color:var(--d14);color:var(--d14)} .g-opt.d60{border-color:var(--d60);color:var(--d60)} .g-opt.d0{border-color:var(--d0);color:var(--d0)}
+.g-opt.wf{border-color:var(--teal);color:var(--tx)} .g-opt.wf b{font-size:30px;margin-bottom:6px} .g-opt.wf span{font-size:15px;font-weight:700}
 .g-opt:not(:disabled):hover{transform:translateY(-4px);background:rgba(var(--ovc),.08)}
 .g-opt:disabled{opacity:.35;cursor:default} .g-opt.right{opacity:1;background:rgba(52,211,153,.25);border-color:var(--ok);color:var(--hi);animation:pop .4s} .g-opt.wrong{opacity:1;animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}

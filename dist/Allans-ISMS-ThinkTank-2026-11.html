@@ -320,6 +320,7 @@ a.sp-card:hover{transform:translateY(-3px);box-shadow:var(--sh)} .sp-card.on{bor
 .g-opt{padding:16px 8px;border-radius:16px;border:2px solid;background:rgba(var(--shc),.3);transition:.15s}
 .g-opt b{font:700 34px/1 var(--fn);display:block} .g-opt span{font-size:13px}
 .g-opt.d3{border-color:var(--d3);color:var(--d3)} .g-opt.d14{border-color:var(--d14);color:var(--d14)} .g-opt.d60{border-color:var(--d60);color:var(--d60)} .g-opt.d0{border-color:var(--d0);color:var(--d0)}
+.g-opt.wf{border-color:var(--teal);color:var(--tx)} .g-opt.wf b{font-size:30px;margin-bottom:6px} .g-opt.wf span{font-size:15px;font-weight:700}
 .g-opt:not(:disabled):hover{transform:translateY(-4px);background:rgba(var(--ovc),.08)}
 .g-opt:disabled{opacity:.35;cursor:default} .g-opt.right{opacity:1;background:rgba(52,211,153,.25);border-color:var(--ok);color:var(--hi);animation:pop .4s} .g-opt.wrong{opacity:1;animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -627,7 +628,7 @@ TT.manifest = {
   issues: [
     { id: "sp-202612-vuln-deadline", label: "專刊 2026-12", topic: "弱點處置期限評估指引(3/14/60 天)", kind: "special", icon: "🚑", date: "2026-12-01", blurb: "資安署新指引一次看懂:四指標、16 種類型、3/14/60 天,附期限試算器與小遊戲", draft: true },
     { id: "sp-202611-ai-intel", label: "專刊 2026-11", topic: "AI 開發個案-資安情資蒐集自動化", kind: "special", icon: "🤖", date: "2026-11-29", blurb: "三天、全免費平台:AI 寫程式,人負責驗收。附交代工作產生器與 AI 驗收官測驗" },
-    { id: "2026-11", label: "2026 年 11 月號", topic: "創刊號:智庫宗旨與特色", game: "弱點急診室", gameIcon: "🚑" }
+    { id: "2026-11", label: "2026 年 11 月號", topic: "創刊號:智庫宗旨與特色", game: "智庫問路站", gameIcon: "🧭" }
   ]
 };
 </script>
@@ -1403,6 +1404,87 @@ TT.regs = [
   };
 })();
 </script>
+<script>/* 小遊戲模組:智庫問路站(wayfinder)——同仁來問問題,指出該去智庫的哪一區
+ * 介面:TT.games[type] = { mount(root, cfg, TT) }
+ * 期別檔 game 的欄位:rounds, seconds, places: { 代號: { icon, name } }, cases: [{ q: 同仁的問題, a: 正解代號, o: [另外三個選項代號], why: 解說 }] */
+(function () {
+  const TT = (window.TT = window.TT || {});
+  TT.games = TT.games || {};
+  TT.games["wayfinder"] = {
+    mount(root, cfg, TT) {
+      const { esc, face } = TT.util, P = cfg.places;
+      const KEY = "tt-best-" + TT.issue.id + "-wayfinder";
+      const best = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+      const save = (n) => { try { if (n > best()) localStorage.setItem(KEY, n); } catch (e) {} };
+      const mix = (a) => a.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+      let deck, i, score, right, streak, left, tick, locked;
+
+      function intro() {
+        root.innerHTML = `<div class="g-intro">
+          <img class="g-char" src="${face("arale", "cheer")}" alt="">
+          <div><h3>🧭 ${esc(cfg.title)}</h3><p>${esc(cfg.tagline)}</p>
+          <ul class="g-how"><li>每題 <b>${cfg.seconds} 秒</b>,看完同仁的問題,選出該去智庫的哪一區</li><li>答對 +100,剩餘秒數有加分,連續答對再加成</li><li>提示:先想「這是<b>最近的變動</b>、<b>我們自己的規定</b>,還是<b>外面的法規</b>?」</li></ul>
+          <button class="btn big" id="gStart">開始值班 ▶</button>
+          ${best() ? `<span class="g-best">你的最高分:${best()}</span>` : ""}</div></div>`;
+        root.querySelector("#gStart").onclick = start;
+      }
+      function start() { deck = mix(cfg.cases).slice(0, cfg.rounds); i = 0; score = 0; right = 0; streak = 0; round(); }
+      function round() {
+        const c = deck[i]; locked = false; left = cfg.seconds;
+        root.innerHTML = `<div class="g-top"><span>第 ${i + 1} / ${deck.length} 位同仁</span><span class="g-streak">${streak > 1 ? "🔥 連對 " + streak : ""}</span><span>分數 <b id="gScore">${score}</b></span></div>
+          <div class="g-bar"><i id="gBar"></i></div>
+          <div class="g-case"><img class="g-char" id="gFace" src="${face("arale", "think")}" alt="">
+            <div class="g-card"><div class="g-tag">同仁來問路</div><h3>「${esc(c.q)}」</h3><div class="g-reveal" id="gReveal"></div></div></div>
+          <div class="g-opts">${mix([c.a].concat(c.o)).map((k) => `<button class="g-opt wf" data-k="${esc(k)}"><b>${esc(P[k].icon)}</b><span>${esc(P[k].name)}</span></button>`).join("")}</div>
+          <div class="g-next" id="gNext"></div>`;
+        root.querySelectorAll(".g-opt").forEach((b) => (b.onclick = () => answer(b.dataset.k)));
+        if (window.innerWidth <= 640) root.scrollIntoView({ block: "start" }); // 手機:每題把遊戲框對齊畫面頂端
+        const bar = root.querySelector("#gBar");
+        clearInterval(tick);
+        tick = setInterval(() => { left -= 0.1; bar.style.width = Math.max(0, (left / cfg.seconds) * 100) + "%"; bar.classList.toggle("hurry", left < 5); if (left <= 0) answer(""); }, 100);
+      }
+      function answer(k) {
+        if (locked) return; locked = true; clearInterval(tick);
+        const c = deck[i], ok = k === c.a;
+        if (ok) { streak++; right++; score += 100 + Math.round(Math.max(0, left) * 5) + (streak > 1 ? (streak - 1) * 20 : 0); } else streak = 0;
+        root.querySelector("#gScore").textContent = score;
+        root.querySelectorAll(".g-opt").forEach((b) => { b.disabled = true; if (b.dataset.k === c.a) b.classList.add("right"); else if (b.dataset.k === k) b.classList.add("wrong"); });
+        root.querySelector("#gFace").src = face("arale", ok ? (streak > 2 ? "cheer" : "laugh") : k === "" ? "confused" : "cry");
+        root.querySelector("#gReveal").innerHTML = `<div class="g-verdict ${ok ? "ok" : "ng"}">${ok ? "✔ 指對路了!" : k === "" ? "⏰ 時間到!" : "✘ 指錯路了"} 請走 → <b>${esc(P[c.a].icon)} ${esc(P[c.a].name)}</b></div><p class="g-extra">${esc(c.why)}</p>`;
+        const last = i === deck.length - 1;
+        root.querySelector("#gNext").innerHTML = `<button class="btn">${last ? "看成績 🏁" : "下一位同仁 ▶"}</button>`;
+        root.querySelector("#gNext button").onclick = () => (last ? finish() : (i++, round()));
+        if (window.innerWidth <= 640) root.querySelector("#gNext").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+      function finish() {
+        const pct = right / deck.length, prev = best(); save(score);
+        const R = pct >= 0.85 ? ["智庫領航員", "laugh", "整個智庫你比我還熟!以後同仁問路就交給你了。"]
+          : pct >= 0.6 ? ["智庫常客", "smile", "大方向都對!分不清楚的時候,用搜尋最快。"]
+          : ["智庫新朋友", "think", "沒關係,剛創刊大家都是新朋友。回上面看一次「智庫導覽」,再來挑戰!"];
+        const share = `我在「Allan's ISMS智庫」${TT.issue.label}小遊戲〈${cfg.title}〉拿到 ${score} 分(${right}/${deck.length}),稱號:${R[0]}!你也來挑戰 → ${TT.manifest.home || location.origin + location.pathname}`;
+        root.innerHTML = `<div class="g-end"><img class="g-char" src="${face("allan", R[1])}" alt="">
+          <div><div class="g-rank">${R[0]}</div><div class="g-final"><b>${score}</b> 分 · 答對 ${right} / ${deck.length}${score > prev && prev ? " · 🎉 刷新紀錄" : ""}</div>
+          <p class="g-say"><b>Allan 顧問:</b>${R[2]}</p>
+          <div class="g-btns"><button class="btn big" id="gAgain">再玩一次 ↻</button><button class="btn ghost" id="gShare">複製成績分享</button><a class="btn ghost" href="#tour">回去看智庫導覽</a></div></div></div>`;
+        root.querySelector("#gAgain").onclick = start;
+        root.querySelector("#gShare").onclick = (e) => {
+          const done = () => (e.target.textContent = "已複製 ✓");
+          if (navigator.clipboard) navigator.clipboard.writeText(share).then(done, () => prompt("複製以下文字分享:", share)); else prompt("複製以下文字分享:", share);
+        };
+        if (TT.buddy) TT.buddy(pct >= 0.6 ? "cheer" : "wink", pct >= 0.6 ? "太強了!分享給同事比比看~" : "再挑戰一次,我幫你加油!");
+        if (pct >= 0.85) confetti(root);
+      }
+      function confetti(host) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const box = document.createElement("div"); box.className = "confetti";
+        for (let k = 0; k < 40; k++) { const s = document.createElement("i"); s.style.cssText = `left:${Math.random() * 100}%;background:${["#5eead4", "#fbbf24", "#60a5fa", "#f472b6"][k % 4]};animation-delay:${Math.random() * 0.6}s;transform:rotate(${Math.random() * 360}deg)`; box.appendChild(s); }
+        host.appendChild(box); setTimeout(() => box.remove(), 3200);
+      }
+      intro();
+    }
+  };
+})();
+</script>
 <script>/* 月刊資料檔:2026 年 11 月號(創刊號)
  * 本期宣導為創刊介紹(區塊式)。原本的「弱點處置期限評估指引」解說與試算器已移到專刊 sp-202612-vuln-deadline。 */
 window.TT = window.TT || {};
@@ -1426,7 +1508,7 @@ TT.issue = {
     "創刊宗旨:讓 ISMS 不再只是稽核前才翻的文件,而是同仁每個月都看得懂、用得上的事",
     "一站三庫:內部 ISMS 文件、外部法規庫(依身分與產業別)、情資雷達,全部可以搜尋",
     "每則法規與情資都附來源連結;尚未讀到官方原文的會標示「待覆核」",
-    "每月一款 2 分鐘小遊戲,本期是「弱點急診室」"
+    "每月一款 2 分鐘小遊戲,本期是「智庫問路站」:同仁來問路,你來指路"
   ],
 
   /* 首頁 Allan × 阿拉雷 開場對話(who: allan|arale, face: 表情檔名) */
@@ -1501,7 +1583,7 @@ TT.issue = {
         { q: "怎麼訂閱?可以取消嗎?", a: "點導覽列的「訂閱」填寫資料即可申請;每封通知信最下方都有取消訂閱的連結,隨時可以取消。" }
       ] },
 
-      { type: "callout", h: "專刊預告", t: "數發部資安署 115/11/6 訂定的《各機關基於風險導向之弱點處置期限評估指引》(3/14/60 天)內容較多,將另以專刊完整解說並附期限試算器。本期可先從「最新動態」連到官方原文,並玩一局小遊戲「弱點急診室」暖身。" },
+      { type: "callout", h: "專刊預告", t: "數發部資安署 115/11/6 訂定的《各機關基於風險導向之弱點處置期限評估指引》(3/14/60 天)內容較多,將另以專刊完整解說並附期限試算器。本期可先從「最新動態」連到官方原文。" },
 
       { type: "links", items: [
         { t: "📰 看最新動態", href: "#latest" },
@@ -1514,37 +1596,42 @@ TT.issue = {
 
   /* ───────── 本期小遊戲 ───────── */
   game: {
-    type: "vuln-triage",
-    title: "弱點急診室",
-    tagline: "你是今晚的值班資安官,8 個弱點送進急診——請在時限內判定處置期限!",
+    type: "wayfinder",
+    title: "智庫問路站",
+    tagline: "創刊第一天,同仁紛紛來問路——你是今天的服務台,請指出該去智庫的哪一區!",
+    say: "玩一局只要 2 分鐘,挑戰智庫領航員!",
+    buddy: "智庫問路站開張!看你認得幾區~",
     rounds: 8,
-    seconds: 25,
-    /* 判定依據(資安署指引四指標與表一);本期宣導已改為創刊介紹,所以放在遊戲設定裡 */
-    back: { t: "看資安署指引原文 ↗", href: "https://moda.gov.tw/ACS/operations/aisec/21256" },
-    indicators: [
-      { key: "exposed", n: 1, name: "資訊資產曝露於公眾網路", yes: "是", no: "否", q: "這項資產能被網際網路上未經授權或不被信任的對象直接存取嗎?", tip: "對外網站、VPN、郵件閘道、遠端桌面…都算。內網主機通常為否。" },
-      { key: "kev", n: 2, name: "弱點已知被利用", yes: "是", no: "否", q: "這個弱點已被列入美國 CISA 的 KEV(已知被利用之弱點)清單嗎?", tip: "到 CISA KEV Catalog 以 CVE 編號查詢。" },
-      { key: "auto", n: 3, name: "弱點能被自動化利用", yes: "是", no: "否", q: "攻擊者能穩定地自動化完成偵察、武器化、傳遞、利用這四個階段嗎?", tip: "免驗證、可遠端、已有公開攻擊程式或掃描工具者,多半為是。" },
-      { key: "total", n: 4, name: "技術影響程度", yes: "完全控制", no: "部分控制", q: "弱點遭利用後,攻擊者可完全控制該資產(或全部資訊被揭露)嗎?", tip: "完全控制 Total:取得完整控制權或全部資訊被揭露;部分控制 Partial:有限度控制或部分資訊揭露。" }
-    ],
-    /* 表一:類型 1~16 → 期限(d: 3 | 14 | 60 | 0=待下次系統更新)
-       類型編號 = 1 + (曝露?0:8) + (KEV?0:4) + (自動化?0:2) + (完全控制?0:1) */
-    table: [3, 3, 3, 14, 3, 14, 14, 60, 3, 14, 14, 14, 60, 60, 0, 0],
+    seconds: 15,
+    places: {
+      latest: { icon: "📰", name: "最新動態" },
+      feature: { icon: "📣", name: "本期宣導" },
+      policy: { icon: "🎯", name: "政策與目標" },
+      internal: { icon: "📁", name: "內部 ISMS" },
+      external: { icon: "⚖️", name: "外部法規" },
+      intel: { icon: "📡", name: "情資雷達" },
+      search: { icon: "🔍", name: "全文搜尋" },
+      archive: { icon: "🗂️", name: "歷期智庫" },
+      special: { icon: "📚", name: "專刊" },
+      sub: { icon: "📬", name: "訂閱" }
+    },
+    /* q: 同仁的問題;a: 正解;o: 另外三個選項(挑不會有爭議的);why: 解說 */
     cases: [
-      { t: "對外 SSL VPN 閘道", d: "廠商緊急公告:免登入即可遠端執行任意程式。CISA 已列入 KEV,網路上已有自動化攻擊工具在大量掃描。", f: [1, 1, 1, 1] },
-      { t: "機關官方網站 CMS 外掛", d: "外掛存在免驗證 SQL Injection,已有公開掃描腳本可批次攻擊,但只能讀出部分公開資料表。尚未列入 KEV。", f: [1, 0, 1, 0] },
-      { t: "內網差勤系統", d: "需先登入一般帳號,再手動操作才能看到其他同仁的部分請假資料。未列入 KEV。", f: [0, 0, 0, 0] },
-      { t: "內網 AD 網域控制站", d: "權限提升弱點已列入 KEV,公開工具可一鍵打下整個網域。主機不對外。", f: [0, 1, 1, 1] },
-      { t: "對外郵件閘道", d: "弱點已列入 KEV。攻擊者需針對目標客製惡意郵件(無法自動化),成功後可完全控制設備。", f: [1, 1, 0, 1] },
-      { t: "對外民眾申辦 API", d: "尚未列入 KEV,但 PoC 已公開、可自動化利用,成功後可取得主機完整權限。", f: [1, 0, 1, 1] },
-      { t: "對外檔案傳輸服務", d: "已列入 KEV,需手動組合多個步驟才能利用,且只能讀到部分暫存檔。", f: [1, 1, 0, 0] },
-      { t: "對外視訊會議主機", d: "未列入 KEV、沒有現成工具,需要高度客製攻擊,但成功可完全接管主機。", f: [1, 0, 0, 1] },
-      { t: "對外查詢網站", d: "未列入 KEV、無法自動化利用,最多只會洩漏部分版本資訊。", f: [1, 0, 0, 0] },
-      { t: "內網印表機管理介面", d: "已列入 KEV,有自動化工具,但只能取得列印佇列中的部分文件。", f: [0, 1, 1, 0] },
-      { t: "內網資料庫主機", d: "已列入 KEV,需手動利用,成功後可取得資料庫完整控制權。", f: [0, 1, 0, 1] },
-      { t: "內網檔案伺服器", d: "未列入 KEV,但蠕蟲型弱點可自動化擴散,成功後完全控制主機。", f: [0, 0, 1, 1] },
-      { t: "內網監控系統", d: "未列入 KEV、需人工逐步利用,但成功後可完全控制主機。", f: [0, 0, 0, 1] },
-      { t: "對外入口網站單一登入", d: "已列入 KEV,自動化工具可繞過驗證,但僅能以一般使用者身分讀取部分頁面。", f: [1, 1, 1, 0] }
+      { q: "主管要我五分鐘內報告:這個月有哪些法規改了?", a: "latest", o: ["policy", "archive", "sub"], why: "首頁「最新動態」左欄就是近期法令法規異動,每筆都有日期、狀態、適用對象與官方連結。" },
+      { q: "我們機關的資安政策是怎麼寫的?今年的資安目標達成了嗎?", a: "policy", o: ["latest", "intel", "special"], why: "「政策與目標」放的是機關自己的資安政策、目標達成情形、關注方與內外部議題。" },
+      { q: "帳號權限要怎麼申請、多久要清查一次?是哪一份程序書在管?", a: "internal", o: ["external", "intel", "latest"], why: "這是機關自己的規定,到「內部 ISMS」找二階程序書(存取控制管理程序)。" },
+      { q: "我在金融業,想知道主管機關對資安長有什麼要求。", a: "external", o: ["internal", "policy", "archive"], why: "主管機關的要求屬於「外部法規」,而且依身分與產業別分類,直接點「金融業」。" },
+      { q: "聽說某牌 VPN 的弱點正在被攻擊,想看摘要和建議怎麼處理。", a: "intel", o: ["policy", "archive", "sub"], why: "「情資雷達」收錄重大弱點與事件,每則都有摘要、建議行動與來源連結。" },
+      { q: "我只記得關鍵字「委外」,完全不知道它在哪一區……", a: "search", o: ["archive", "sub", "special"], why: "不確定在哪一區就用「全文搜尋」:內部文件、外部法規、情資一次找出來。" },
+      { q: "幾個月後,我想回頭看創刊號當時的完整內容。", a: "archive", o: ["latest", "intel", "sub"], why: "頁面最下方的「歷期智庫」保留每一期,另有發行當時的單檔封存版。" },
+      { q: "我不想每個月自己上來看有沒有更新,可以出刊時通知我嗎?", a: "sub", o: ["search", "archive", "policy"], why: "點導覽列的「訂閱」申請,每期發行時會寄一封摘要信,隨時可以取消。" },
+      { q: "這一期最主要的主題是什麼?我想看完整的說明。", a: "feature", o: ["policy", "archive", "sub"], why: "「本期宣導」每期把一個主題講清楚——創刊號的主題就是這個智庫的宗旨與特色。" },
+      { q: "資安事件發生時要填的「通報單」,是哪一張表單?", a: "internal", o: ["external", "latest", "special"], why: "表單屬於四階文件,在「內部 ISMS」可以查到表單一覽與對應的程序書。" },
+      { q: "公司的產品要賣到歐盟,有哪些資安法規要注意?", a: "external", o: ["internal", "policy", "sub"], why: "到「外部法規」點「跨國/出口」,會列出相關法規的重點。" },
+      { q: "最近國內有哪些機關或企業發生資安事件?", a: "intel", o: ["internal", "policy", "sub"], why: "「情資雷達」有「國內事件」分類;首頁「最新動態」的右欄也會列出近期重要情資。" },
+      { q: "某一項法規,對應到 ISO 27001 的哪些控制措施、我們的哪些文件?", a: "external", o: ["latest", "intel", "archive"], why: "「外部法規」的每一項都列出對應的 ISO 控制措施與內部文件,點開就能看到。" },
+      { q: "主管機關、民眾、廠商這些「關注方」,各自對我們有什麼期待?", a: "policy", o: ["external", "intel", "special"], why: "關注方的需求與期望整理在「政策與目標」,管理審查後更新。" },
+      { q: "我想深入看單一主題,例如用 AI 開發工具的實際個案。", a: "special", o: ["policy", "internal", "sub"], why: "不定期出刊的「專刊」會把單一主題講深,通常還附可以動手操作的互動工具。" }
     ]
   },
 
@@ -1653,7 +1740,7 @@ TT.issue = {
     "本期宣導:Allan's ISMS智庫創刊——宗旨與特色",
     "最新動態:資安署弱點處置期限評估指引(115/11/6)等 11 則法規異動;完整解說將另出專刊",
     "內部文件連動修訂:ISMS-2-13 弱點與修補管理程序 V3.0 等 7 份",
-    "本期小遊戲:弱點急診室"
+    "本期小遊戲:智庫問路站"
   ]
 };
 </script>
@@ -2055,7 +2142,7 @@ TT.issue = {
 
   /* ───────── 小遊戲 ───────── */
   function renderGame(G) {
-    $("#game").innerHTML = secHead("本期小遊戲 · 每月換新", G.title, G.tagline, "arale", "cheer", "玩一局只要 2 分鐘,挑戰首席資安官!") + `<div class="game rv" id="gameRoot"></div>
+    $("#game").innerHTML = secHead("本期小遊戲 · 每月換新", G.title, G.tagline, "arale", "cheer", G.say || "玩一局只要 2 分鐘,挑戰首席資安官!") + `<div class="game rv" id="gameRoot"></div>
       <div class="arcade rv"><h3>🕹 歷期小遊戲 <small>每月一款,過去的都還能玩</small></h3><div class="arcade-list">${TT.pub.filter((m) => m.game).map((m) => {
         const here = m.id === TT.issue.id, latest = m.id === TT.manifest.current;
         return here ? `<span class="on"><i>${m.gameIcon || "🎮"}</i><b>${esc(m.game)}</b><small>${esc(m.label)} · 正在玩</small></span>`
@@ -2294,7 +2381,7 @@ TT.issue = {
       top: ["wink", "嗨!我是阿拉雷,點我可以直接搜尋智庫喔!"],
       latest: ["surprised", "公務機關看法規異動,企業看資安情資,都在這!"],
       feature: TT.issue.feature.blocks ? ["explain", "這是本期重點,往下慢慢看;行動清單可以直接打勾!"] : ["explain", "試試看試算器:把四個答案切一切,期限會跟著變!"],
-      game: ["cheer", "弱點急診室開張!看你能拿幾分~"],
+      game: ["cheer", (TT.issue.game && TT.issue.game.buddy) || "弱點急診室開張!看你能拿幾分~"],
       policy: ["think", "考考你:資安政策的四個原則是哪四個?"],
       internal: ["explain", "標「本期修訂」的文件,記得通知相關同仁重新閱讀。"],
       external: ["surprised", "切換上面的產業別,法規重點都不一樣喔!"],
