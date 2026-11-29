@@ -21,6 +21,7 @@
 | `data/issues/TEMPLATE.md` | 期別檔寫法與區塊種類 | 新增區塊種類時 |
 | `subscribe.html` | 申請/取消訂閱頁;呼叫 `manifest.js` 的 `subscribeApi` | 通常不動 |
 | `subscription/` | Google Apps Script 原始碼與設定說明(名單在 Allan 的 Google 試算表,不在 repo) | 通常不動 |
+| `tools/test_subscription.js` | `Code.gs` 的模擬測試(假的 Google 服務) | 改 `Code.gs` 時必跑 |
 | `sources/YYYY-MM/` | 當期引用的原始文件(指引 PDF 等) | 每月 |
 
 ## 出刊流程:草稿 → 調整 → 發佈
@@ -72,6 +73,20 @@
 5. commit、push、開 PR。回報內容摘要,並提醒 Allan:合併上線後到訂閱名單試算表,月刊用「預覽本期 → 發送本期」,專刊用「專刊:預覽 → 專刊:發送」。
 
 訂閱信內容全部取自期別檔,連結一律帶 `?issue=<id>`;聯絡資訊在 `manifest.js` 的 `contact`。訂閱名單與寄送不在本 repo(名單屬個資,不可提交進來)。
+
+## 與 Allan 的協作慣例
+
+- **每次修改都開 PR 到 `main`**,由 Allan 合併;合併後 GitHub Pages 自動上線。他常在下一則訊息才告知已合併,動手前先 `git fetch` 確認 `main` 的狀態,並從最新的 `main` 重開工作分支。
+- **回報要講白話**:Allan 是資安顧問,不是前端工程師。說明做了什麼、他要做什麼、哪些沒測到;不要丟程式術語。
+- **老實說測試範圍**:這裡碰不到他的 Google 帳號與真實信箱,凡是只在模擬環境測過的,都要明講,並告訴他第一次怎麼安全地驗證(先預覽、先寄給自己)。
+- **`subscription/Code.gs` 有改動時**:
+  1. 先跑 `node tools/test_subscription.js`,全過才交付。
+  2. 回報時一定附 GitHub 連結 `https://github.com/allanloplus/ISMS_think-tank/blob/main/subscription/Code.gs`(傳檔案他那邊有時看不到),請他合併後從那裡複製、整份貼進 Apps Script 取代舊的。
+  3. 講清楚要不要重新部署:只改選單功能(寄送、主動發送)不用;改到 `doPost` / `doGet`(線上申請、取消)才要「部署 → 管理部署作業 → 新版本」。
+  4. 寄信相關的修改,提醒他先用「預覽」或自己的信箱試。
+- **寄出的信收不回來**:任何可能造成重複寄送或寄錯對象的疑慮,先請他按取消,再查原因。
+- **名單是個資**:訂閱者的 Email、姓名、單位不寫進 repo、commit、PR 或測試資料;他貼截圖來時,回覆中用「第幾列」指稱,不要複述信箱。
+- 草稿、專刊、月刊的說法:他說「開始做」= 建草稿、「改一下」= 調整草稿、「發佈」= 跑 `tools/publish.js`。沒說發佈就不要發佈。
 
 ## 期別呈現規則(已內建,不需每月處理)
 
