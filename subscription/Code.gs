@@ -6,7 +6,7 @@
  *  2. Allan 在試算表把狀態改成「核准」→ 自動補上日期與取消碼;來源為「線上申請」者另寄開通信(自行輸入的不寄)
  *  3. 選單「ISMS智庫 → 發送本期」→ 抓智庫最新一期的信件內容,寄給所有「核准」的人(每期每人只寄一次)
  *  4. 收件人按信尾「取消訂閱」→ 狀態改成「取消」,之後不再寄送
- *  5. 選單「專刊」→ 寄最新一期專刊(不定期主題),已寄紀錄與月刊分開
+ *  5. 選單「專刊」→ 先選要寄哪一份專刊(同月可有多份),每人收過哪些專刊都記在「已寄送專刊」欄,與月刊分開
  *  6. 選單「主動發送」→ 在「主動發送」工作表寫主旨與內文,隨時寄給全部或指定的核准訂閱者
  *
  * 安裝步驟見同資料夾的 README.md。請用 isms@123hi.org 這個帳號建立,信才會從這個地址寄出。
@@ -22,7 +22,7 @@ const CFG = {
   COMPOSE: "主動發送",
   HOURLY_CAP: 60                                             // 每小時最多受理幾筆線上申請,防止被灌爆
 };
-const HEAD = ["Email", "姓名", "單位", "狀態", "來源", "申請時間", "核准時間", "取消時間", "取消碼", "最近寄送期別", "備註", "最近寄送專刊"];
+const HEAD = ["Email", "姓名", "單位", "狀態", "來源", "申請時間", "核准時間", "取消時間", "取消碼", "最近寄送期別", "備註", "已寄送專刊"];
 const C = { email: 1, name: 2, org: 3, status: 4, source: 5, applied: 6, approved: 7, cancelled: 8, token: 9, last: 10, note: 11, lastSp: 12 };
 const ST = { PENDING: "待審", OK: "核准", CANCEL: "取消", REJECT: "退回" };
 
@@ -35,9 +35,9 @@ function onOpen() {
     .addItem("發送本期給所有還沒收過的「核准」訂閱者", "sendIssue")
     .addItem("發送本期給選取的列", "sendIssueToSelection")
     .addSeparator()
-    .addItem("專刊:預覽最新專刊(只寄給我自己)", "sendPreviewSpecial")
-    .addItem("專刊:發送給所有還沒收過的「核准」訂閱者", "sendSpecial")
-    .addItem("專刊:發送給選取的列", "sendSpecialToSelection")
+    .addItem("專刊:預覽(選擇哪一份,只寄給我自己)", "sendPreviewSpecial")
+    .addItem("專刊:發送給所有還沒收過的「核准」訂閱者(選擇哪一份)", "sendSpecial")
+    .addItem("專刊:發送給選取的列(選擇哪一份)", "sendSpecialToSelection")
     .addSeparator()
     .addItem("主動發送:開啟撰寫表", "openCompose")
     .addItem("主動發送:預覽(只寄給我自己)", "previewCustom")
@@ -157,17 +157,39 @@ function unsubscribeRequest_(p) {
 }
 
 /* ───────── 寄送本期 ───────── */
-/* special = true:讀最新一期專刊(mail/special.json);否則讀最新月刊(mail/latest.json) */
+function fetchJson_(name) {
+  const res = UrlFetchApp.fetch(CFG.SITE + "mail/" + name + ".json?t=" + Date.now(), { muteHttpExceptions: true });
+  return res.getResponseCode() === 200 ? JSON.parse(res.getContentText("UTF-8")) : null;
+}
+/* special = 專刊代號(例 sp-202611-vuln-deadline):讀 mail/<代號>.json;否則讀最新月刊 mail/latest.json */
 function fetchIssue_(special) {
-  const res = UrlFetchApp.fetch(CFG.SITE + "mail/" + (special ? "special" : "latest") + ".json?t=" + Date.now(), { muteHttpExceptions: true });
-  if (res.getResponseCode() !== 200) throw new Error(special ? "目前沒有已發佈的專刊(" + res.getResponseCode() + ")。請確認專刊已發佈並合併上線。" : "讀不到智庫的信件內容(" + res.getResponseCode() + ")。請確認新一期已合併上線。");
-  const m = JSON.parse(res.getContentText("UTF-8"));
+  const m = fetchJson_(special ? special : "latest");
+  if (!m) throw new Error(special ? "讀不到專刊「" + special + "」的信件內容。請確認專刊已發佈並合併上線。" : "讀不到智庫的信件內容。請確認新一期已合併上線。");
   if (!m.issue || !m.subject || !m.text || !m.html) throw new Error("信件內容格式不完整。");
   return m;
 }
 
+/* 選擇要寄哪一份專刊:列出 mail/specials.json 的已發佈專刊(新的在前),附上還有幾位核准訂閱者沒收過;回傳專刊代號,按取消回傳 null */
+function pickSpecial_() {
+  const ui = SpreadsheetApp.getUi();
+  let list = fetchJson_("specials");
+  if (!list || !list.length) { const one = fetchJson_("special"); list = one ? [one] : []; }   // 相容舊版網站:只有 special.json
+  if (!list.length) throw new Error("目前沒有已發佈的專刊。請確認專刊已發佈並合併上線。");
+  const sh = list_(), rows = sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues();
+  const left = (id) => rows.filter((v) => v[C.status - 1] === ST.OK && isEmail_(String(v[C.email - 1]).trim()) && spSent_(v[C.lastSp - 1]).indexOf(id) < 0).length;
+  const shown = list.slice(0, 9);
+  const r = ui.prompt("選擇要寄送的專刊", shown.map((s, i) => (i + 1) + ". " + s.label + (s.topic ? ":" + s.topic : "") + "\n    發行日 " + s.published + " · 尚有 " + left(s.issue) + " 位核准訂閱者未收過").join("\n\n") +
+    "\n\n請輸入編號(1~" + shown.length + "):", ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return null;
+  const n = parseInt(String(r.getResponseText()).trim(), 10);
+  if (!(n >= 1 && n <= shown.length)) { ui.alert("編號不正確,請重新執行並輸入 1~" + shown.length + " 的數字。"); return null; }
+  return shown[n - 1].issue;
+}
+/* 「已寄送專刊」欄:逗號分隔的專刊代號清單(舊資料只有一個代號也相容) */
+function spSent_(v) { return String(v == null ? "" : v).split(/[,、\s]+/).filter(Boolean); }
+
 function sendPreview() { sendPreview_(false); }
-function sendPreviewSpecial() { sendPreview_(true); }
+function sendPreviewSpecial() { const id = pickSpecial_(); if (id) sendPreview_(id); }
 function sendPreview_(special) {
   const ui = SpreadsheetApp.getUi(), me = Session.getActiveUser().getEmail(), m = fetchIssue_(special);
   sendIssueMail_(me, "[預覽] " + m.subject, m, CFG.SITE + "subscribe.html");
@@ -175,9 +197,9 @@ function sendPreview_(special) {
 }
 
 function sendIssue() { sendIssue_(null, false); }
-function sendSpecial() { sendIssue_(null, true); }
+function sendSpecial() { const id = pickSpecial_(); if (id) sendIssue_(null, id); }
 function sendIssueToSelection() { const r = selRows_(); if (r) sendIssue_(r, false); }
-function sendSpecialToSelection() { const r = selRows_(); if (r) sendIssue_(r, true); }
+function sendSpecialToSelection() { const r = selRows_(); if (!r) return; const id = pickSpecial_(); if (id) sendIssue_(r, id); }
 
 /* 只寄給在「訂閱名單」選取的那幾列(例如剛手動加入的人)。可以選一格、整列或按住 Ctrl 複選多列。 */
 function selRows_() {
@@ -190,19 +212,20 @@ function selRows_() {
 }
 
 /* only = null:寄給所有「核准」且還沒收過本期的人;only = {列號:1,…}:只寄給選取的列(已收過的也會再寄) */
-/* special = true:寄最新專刊,已寄紀錄記在「最近寄送專刊」欄,和月刊互不影響 */
+/* special = 專刊代號:寄那一份專刊,已寄紀錄累加在「已寄送專刊」欄,和月刊互不影響 */
 function sendIssue_(only, special) {
   const ui = SpreadsheetApp.getUi(), m = fetchIssue_(special), sh = list_(), col = special ? C.lastSp : C.last, word = special ? "這期專刊" : "本期";
+  const wasSent = (v) => (special ? spSent_(v[col - 1]).indexOf(m.issue) >= 0 : issueOf_(v[col - 1]) === m.issue);
   if (special && String(sh.getRange(1, C.lastSp).getValue()) !== HEAD[C.lastSp - 1]) sh.getRange(1, C.lastSp).setValue(HEAD[C.lastSp - 1]).setFontWeight("bold").setBackground("#0d9488").setFontColor("#ffffff");
   const rows = sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues();
   const todo = [], skipped = []; let again = 0;
   rows.forEach((v, i) => {
-    const row = i + 2, email = String(v[C.email - 1]).trim().toLowerCase(), had = issueOf_(v[col - 1]) === m.issue;
+    const row = i + 2, email = String(v[C.email - 1]).trim().toLowerCase(), had = wasSent(v);
     if (only && !only[row]) return;
     if (v[C.status - 1] !== ST.OK || !isEmail_(email)) { if (only && email) skipped.push(email + "(" + (v[C.status - 1] || "未設定狀態") + ")"); return; }
     if (!only && had) return;
     if (had) again++;
-    todo.push({ row: row, email: email, token: v[C.token - 1] });
+    todo.push({ row: row, email: email, token: v[C.token - 1], prev: v[col - 1] });
   });
   const skipNote = skipped.length ? "\n\n⚠ 以下不是「核准」狀態,不會寄送:\n" + skipped.join("\n") : "";
   if (!todo.length) return ui.alert(only ? "選取的列裡沒有可寄送的對象。只有狀態為「核准」的訂閱者會收到。" + skipNote
@@ -217,7 +240,9 @@ function sendIssue_(only, special) {
     try {
       let token = t.token; if (!token) { token = newToken_(); sh.getRange(t.row, C.token).setValue(token); }
       sendIssueMail_(t.email, m.subject, m, unsubUrl_(token));
-      sh.getRange(t.row, col).setNumberFormat("@").setValue(m.issue); ok++;   // 先設成純文字再寫,避免被試算表轉成日期
+      // 先設成純文字再寫,避免被試算表轉成日期;專刊累加在清單後面(最多留 20 個)
+      const val = special ? spSent_(t.prev).filter((x) => x !== m.issue).concat(m.issue).slice(-20).join(", ") : m.issue;
+      sh.getRange(t.row, col).setNumberFormat("@").setValue(val); ok++;
     } catch (err) { fail.push(t.email + ":" + err.message); }
   });
   SpreadsheetApp.getActive().getSheetByName(CFG.LOG).appendRow([new Date(), (special ? "發送專刊" : "發送本期") + (only ? "(選取的列)" : ""), m.issue, ok, fail.length, fail.join(";")]);

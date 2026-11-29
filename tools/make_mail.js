@@ -2,7 +2,8 @@
  * 用法:node tools/make_mail.js [期別]   (不給期別 = manifest 的 current)
  *   → mail/<期別>.txt、mail/<期別>.html:任何期別都會產生,草稿可拿來預覽
  *   → mail/latest.json:只有「已發佈的最新月刊」才更新(試算表「發送本期」讀這個檔)
- *   → mail/special.json:只有「已發佈的專刊」才更新(試算表「發送專刊」讀這個檔)
+ *   → 已發佈的專刊:mail/<專刊代號>.json(那一份的寄送內容)+ mail/specials.json(所有已發佈專刊的清單,試算表「專刊」選單讀這個,讓 Allan 選要寄哪一份)
+ *     另寫 mail/special.json(最新發佈的那一份),給舊版 Apps Script 相容用
  * 內容全部取自當期期別檔;寄送平台把 {{UNSUBSCRIBE}} 換成每位收件人的取消訂閱連結。 */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.resolve(__dirname, "..");
@@ -128,6 +129,16 @@ fs.writeFileSync(path.join(out, I.id + ".txt"), `主旨:${subject}\n寄件人:${
 fs.writeFileSync(path.join(out, I.id + ".html"), htmlOut);
 const feed = JSON.stringify({ issue: I.id, label: I.label, kind: SPECIAL ? "special" : "monthly", published: I.published, subject, from: { name: `${C.title} ${C.name}`, email: C.email }, text, html: htmlOut }, null, 1);
 let wrote = "(草稿或過往期別:只產生預覽檔,沒有更新寄送用的檔案)";
-if (!DRAFT && SPECIAL) { fs.writeFileSync(path.join(out, "special.json"), feed); wrote = "已更新 mail/special.json(試算表「發送專刊」會寄這一份)"; }
+if (!DRAFT && SPECIAL) {
+  fs.writeFileSync(path.join(out, I.id + ".json"), feed);
+  fs.writeFileSync(path.join(out, "special.json"), feed);
+  // 專刊清單:manifest 中已發佈、且已有寄送檔的專刊,依 manifest 順序(新的在前)
+  const list = M.issues.filter((m) => m.kind === "special" && !m.draft && fs.existsSync(path.join(out, m.id + ".json"))).map((m) => {
+    const f = JSON.parse(fs.readFileSync(path.join(out, m.id + ".json"), "utf8"));
+    return { issue: m.id, label: m.label, topic: m.topic || "", published: f.published, subject: f.subject };
+  });
+  fs.writeFileSync(path.join(out, "specials.json"), JSON.stringify(list, null, 1));
+  wrote = `已產生 mail/${I.id}.json,並更新專刊清單 mail/specials.json(共 ${list.length} 份;試算表「專刊」選單會讓你選要寄哪一份)`;
+}
 else if (!DRAFT && I.id === M.current) { fs.writeFileSync(path.join(out, "latest.json"), feed); wrote = "已更新 mail/latest.json(試算表「發送本期」會寄這一份)"; }
 console.log(`mail/${I.id}.txt、.html 已產生;${wrote}\n主旨:${subject}`);
