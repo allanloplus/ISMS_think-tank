@@ -29,8 +29,6 @@ TT.issue = {
 
   focusLinks: [{ t: "看完整解說", href: "#feature", main: true }, { t: "官方原文 ↗", href: "https://…" }],
   mailPoints: ["訂閱信裡條列的重點一", "重點二"],                       // 選填
-  og: { kicker: "公務機關必讀", title: "縮圖標題<br><em>強調字</em>", nums: [["72", "小時", "#e11d48"]], foot: "縮圖底部一行字" },  // 月刊才需要
-  share: { description: "搜尋引擎描述", ogDescription: "分享時的說明" },    // 選填,省略時用 headline / sub
   dialogue: [{ who: "arale", face: "surprised", text: "…" }, { who: "allan", face: "point", text: "…" }],
   lawUpdates: [{ date: "2026-12-05", st: "已發布", who: "公務機關", title: "…", reg: "G01", url: "https://…", v: "partial" }],
   lawWatch: [{ when: "2027 年初", title: "…", reg: "G09" }],
