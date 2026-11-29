@@ -190,13 +190,11 @@
     // 英雄區:專刊橫幅。最新一份(或 45 天內的新專刊)都列出來,最多 3 份;正在看的那一份不列
     const flags = list.filter((m, k) => m.id !== I.id && (k === 0 || isNew(m))).slice(0, 3);
     if (flags.length) {
-      const f = $("#spFlag"), card = (m) => `<em>${isNew(m) ? "NEW " : ""}專刊</em><i>${m.icon || "📘"}</i><span><b>${esc(m.topic || m.label)}</b>${m.blurb ? `<small>${esc(m.blurb)}</small>` : ""}</span><u>去看 →</u>`;
-      f.href = TT.href(flags[0]); f.hidden = false; f.innerHTML = card(flags[0]);
-      flags.slice(1).reverse().forEach((m, k) => {
-        const a = document.createElement("a");
-        a.className = "sp-flag mini" + (k ? "" : " end"); a.href = TT.href(m); a.innerHTML = card(m);
-        f.after(a);
-      });
+      // 精簡呈現:每份一行(標籤、圖示、標題、去看),一句話介紹放在滑鼠提示
+      const card = (m) => `<em>${isNew(m) ? "NEW " : ""}專刊</em><i>${m.icon || "📘"}</i><span><b>${esc(m.topic || m.label)}</b></span><u>去看 →</u>`;
+      const set = (a, m, last) => { a.className = "sp-flag mini" + (last ? " end" : ""); a.href = TT.href(m); a.title = m.blurb || m.label; a.innerHTML = card(m); };
+      const f = $("#spFlag"); f.hidden = false; set(f, flags[0], flags.length === 1);
+      flags.slice(1).reverse().forEach((m, k) => { const a = document.createElement("a"); set(a, m, !k); f.after(a); });
     }
     $("#specials").hidden = false;
     $("#specials").innerHTML = `<div class="sp-box rv"><h3>📚 專刊 <small>月刊之外,不定期的單一主題深度企劃</small></h3><div class="sp-list">${list.map((m) => {
