@@ -5,7 +5,7 @@
  *  - 試算表會把 "2026-11" 這種文字自動轉成日期(曾造成「已寄過」判斷失效);除非該格先設成純文字格式。
  *  - 可安裝的 onEdit 觸發器才有寄信權限;批次貼上不會帶 e.value。
  * 發現新的「模擬與真實不一致」時,先改這裡讓測試重現問題,再修 Code.gs。
- * 專刊的測試只在 mail/special.json 存在時執行。 */
+ * 專刊的測試只在 mail/specials.json 存在時執行(至少 2 份時另測「選擇哪一份」與累加紀錄)。 */
 const fs = require("fs"), vm = require("vm");
 const ROOT = process.argv[2] || require("path").resolve(__dirname, "..");
 const CUR = JSON.parse(fs.readFileSync(ROOT + "/mail/latest.json", "utf8")).issue;   // 目前最新月刊的期別
@@ -26,7 +26,9 @@ function mkSheet(name) {
   const sh = { d, getName: () => name, getLastRow: () => d.length, getMaxRows: () => 1000, getRange: range, appendRow: (r) => d.push(r.map(auto)), setFrozenRows() {}, setColumnWidth() {}, hideColumns() {}, setRowHeight() {}, activate() {} };
   return sh;
 }
-const ui = { ButtonSet: { OK_CANCEL: 1 }, Button: { OK: "OK" }, alert: (...a) => { alerts.push(a.join(" | ")); return "OK"; }, createMenu: () => ({ addItem() { return this; }, addSeparator() { return this; }, addToUi() {} }) };
+let pick = "1", prompts = [];
+const ui = { ButtonSet: { OK_CANCEL: 1 }, Button: { OK: "OK" }, alert: (...a) => { alerts.push(a.join(" | ")); return "OK"; },
+  prompt: (title, msg) => { prompts.push(msg); return { getSelectedButton: () => (pick === null ? "CANCEL" : "OK"), getResponseText: () => pick || "" }; }, createMenu: () => ({ addItem() { return this; }, addSeparator() { return this; }, addToUi() {} }) };
 let activeName = "訂閱名單", selRows = [];
 const ss = { getSpreadsheetTimeZone: () => "Asia/Taipei", getActiveSheet: () => Object.assign(Object.create(sheets[activeName]), { getActiveRangeList: () => ({ getRanges: () => selRows.map(([r, n]) => ({ getRow: () => r, getNumRows: () => n })) }) }), getSheetByName: (n) => sheets[n] || null, insertSheet: (n) => (sheets[n] = mkSheet(n)), getUrl: () => "https://docs.example/sheet" };
 const ctx = {
@@ -40,7 +42,7 @@ const ctx = {
   CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => (cache[k] = v) }) },
   ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ t, setMimeType() { return this; } }) },
   Utilities: { getUuid: () => require("crypto").randomUUID(), formatDate: (dt, tz, f) => (f === "yyyy-MM" ? new Date(dt.getTime() + 8 * 3600e3).toISOString().slice(0, 7) : "2026112600"), DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, computeDigest: (a, t) => [...require("crypto").createHash("sha256").update(t).digest()], base64Encode: (b) => Buffer.from(b).toString("base64") },
-  UrlFetchApp: { fetch: (u) => { const f = ROOT + "/mail/" + (/special\.json/.test(u) ? "special.json" : "latest.json"), ex = fs.existsSync(f) && !global.__noSpecial; return { getResponseCode: () => (/special/.test(u) && !ex ? 404 : 200), getContentText: () => fs.readFileSync(f, "utf8") }; } },
+  UrlFetchApp: { fetch: (u) => { const f = ROOT + "/mail/" + u.match(/mail\/([\w.-]+?\.json)/)[1], ex = fs.existsSync(f) && !(global.__noSpecial && /mail\/sp|special/.test(u)); return { getResponseCode: () => (ex ? 200 : 404), getContentText: () => fs.readFileSync(f, "utf8") }; } },
   require
 };
 vm.createContext(ctx);
@@ -122,18 +124,34 @@ mails.length = 0; alerts = []; run("sendIssue()"); ok(mails.length === 1 && mail
 ok(L().d[2][9] === CUR, "issue id written back as plain text");
 mails.length = 0; alerts = []; run("sendIssue()"); ok(mails.length === 0 && /沒有需要寄送/.test(alerts[0]), "second run sends nothing");
 ok(/^a[a-f0-9]{39}$/.test(run("newToken_()")), "token always starts with a letter");
-// ── 專刊 ──
-global.__noSpecial = true; let th = ""; try { run("sendSpecial()"); } catch (e) { th = e.message; } ok(/沒有已發佈的專刊/.test(th), "special: 404 → clear message");
+// ── 專刊(同月可有多份,先選要寄哪一份)──
+global.__noSpecial = true; let th = ""; try { run("sendSpecial()"); } catch (e) { th = e.message; } ok(/沒有已發佈的專刊/.test(th), "special: none published → clear message");
 global.__noSpecial = false;
-if (fs.existsSync(ROOT + "/mail/special.json")) {
+const SPL = fs.existsSync(ROOT + "/mail/specials.json") ? JSON.parse(fs.readFileSync(ROOT + "/mail/specials.json", "utf8")) : [];
+if (SPL.length) {
+  const A = SPL[0].issue;
   L().d.length = 1; L().d[0].length = 11; L().appendRow(["a@gov.tw", "n", "o", "核准", "自行維護", "", "", "", "", CUR, ""]); L().appendRow(["b@corp.com", "n", "o", "核准", "自行維護", "", "", "", "", "", ""]); L().appendRow(["c@corp.com", "n", "o", "待審", "", "", "", "", "", "", ""]);
-  mails.length = 0; alerts = []; run("sendPreviewSpecial()"); ok(mails.length === 1 && /^\[預覽\] .*專刊/.test(mails[0].subject), "special preview");
+  pick = null; mails.length = 0; prompts = []; run("sendSpecial()"); ok(mails.length === 0 && prompts.length === 1, "special: cancel at picker sends nothing");
+  pick = "99"; mails.length = 0; alerts = []; run("sendSpecial()"); ok(mails.length === 0 && /編號不正確/.test(alerts[0]), "special: bad number rejected");
+  pick = "1"; mails.length = 0; alerts = []; prompts = []; run("sendPreviewSpecial()");
+  ok(mails.length === 1 && /^\[預覽\] .*專刊/.test(mails[0].subject) && prompts[0].includes(SPL[0].label) && /尚有 2 位/.test(prompts[0]), "special preview: picker lists label and unsent count");
   mails.length = 0; alerts = []; run("sendSpecial()");
-  ok(mails.length === 2 && /專刊/.test(mails[0].subject) && L().d[0][11] === "最近寄送專刊" && /^sp-/.test(L().d[1][11]) && /^sp-/.test(L().d[2][11]), "special sent to approved, header + own column written");
+  ok(mails.length === 2 && mails[0].subject === SPL[0].subject && L().d[0][11] === "已寄送專刊" && L().d[1][11] === A && L().d[2][11] === A, "special #1 sent to approved, header + own column written");
   ok(run("issueOf_")(L().d[1][9]) === CUR && L().d[2][9] === "", "special send leaves monthly column untouched");
-  mails.length = 0; alerts = []; run("sendSpecial()"); ok(mails.length === 0 && /這期專刊/.test(alerts[0]), "special not re-sent");
+  mails.length = 0; alerts = []; run("sendSpecial()"); ok(mails.length === 0 && /這期專刊/.test(alerts[0]), "special #1 not re-sent");
   mails.length = 0; alerts = []; run("sendIssue()"); ok(mails.length === 1 && mails[0].to === "b@corp.com" && !/專刊/.test(mails[0].subject), "monthly still tracked separately");
-  activeName = "訂閱名單"; selRows = [[2, 1]]; mails.length = 0; alerts = []; run("sendSpecialToSelection()"); ok(mails.length === 1 && mails[0].to === "a@gov.tw" && alerts.some((x) => /已收過這期專刊/.test(x)) && sheets["寄送紀錄"].d.at(-1)[1] === "發送專刊(選取的列)", "special to selection: resend + logged");
+  if (SPL.length >= 2) {
+    const B = SPL[1].issue;
+    pick = "2"; mails.length = 0; alerts = []; prompts = []; run("sendSpecial()");
+    ok(/尚有 0 位/.test(prompts[0].split("\n\n")[0]) && /尚有 2 位/.test(prompts[0].split("\n\n")[1]), "picker shows per-special unsent counts");
+    ok(mails.length === 2 && mails[0].subject === SPL[1].subject && L().d[1][11] === A + ", " + B, "special #2 sent; record keeps both");
+    pick = "1"; mails.length = 0; alerts = []; run("sendSpecial()"); ok(mails.length === 0, "after sending #2, #1 still recognised as sent (no duplicate)");
+    pick = "2"; mails.length = 0; alerts = []; run("sendSpecial()"); ok(mails.length === 0, "#2 not re-sent");
+    L().appendRow(["e@x.tw", "n", "o", "核准", "自行維護", "", "", "", "", "", "", B]);
+    pick = "1"; mails.length = 0; alerts = []; run("sendSpecial()"); ok(mails.length === 1 && mails[0].to === "e@x.tw" && L().d[4][11] === B + ", " + A, "old single-id record still works and is extended");
+  }
+  activeName = "訂閱名單"; selRows = [[2, 1]]; pick = "1"; mails.length = 0; alerts = []; run("sendSpecialToSelection()");
+  ok(mails.length === 1 && mails[0].to === "a@gov.tw" && alerts.some((x) => /已收過這期專刊/.test(x)) && sheets["寄送紀錄"].d.at(-1)[1] === "發送專刊(選取的列)" && L().d[1][11].split(", ").filter((x) => x === A).length === 1, "special to selection: resend, logged, no duplicate id in record");
 }
 console.log(`Code.gs mock tests: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -17,7 +17,7 @@
 | `tools/make_og.js` | 產生全站通用的 `og-image.png` 分享縮圖與 favicon(不含任何一期的內容) | 品牌改版時 |
 | `tools/build_single.py` | 打包單一 HTML 到 `dist/`(可離線、可傳檔) | 每月執行 |
 | `tools/publish.js` | 發佈一期:`node tools/publish.js <id>`(草稿轉正式,並跑下面三個工具) | 每次發佈 |
-| `tools/make_mail.js` | 產生訂閱信 `mail/<id>.txt/.html`;已發佈的最新月刊另寫 `mail/latest.json`、已發佈的專刊寫 `mail/special.json`(Apps Script 讀這兩個檔) | 由 publish 執行;草稿預覽時手動 |
+| `tools/make_mail.js` | 產生訂閱信 `mail/<id>.txt/.html`;已發佈的最新月刊另寫 `mail/latest.json`;已發佈的專刊寫 `mail/<id>.json` 並更新專刊清單 `mail/specials.json`(Apps Script 讀 `latest.json` 與 `specials.json`;`special.json` 只為舊版相容) | 由 publish 執行;草稿預覽時手動 |
 | `data/issues/TEMPLATE.md` | 期別檔寫法與區塊種類 | 新增區塊種類時 |
 | `subscribe.html` | 申請/取消訂閱頁;呼叫 `manifest.js` 的 `subscribeApi` | 通常不動 |
 | `subscription/` | Google Apps Script 原始碼與設定說明(名單在 Allan 的 Google 試算表,不在 repo) | 通常不動 |
@@ -67,7 +67,8 @@
    node tools/publish.js <id>
    ```
    - 月刊:拿掉 `draft`、把 `current` 指到這一期、單檔版、`mail/latest.json`。
-   - 專刊:拿掉 `draft`、產生單檔版與 `mail/special.json`;不動首頁、`current` 與分享縮圖。
+   - 專刊:拿掉 `draft`、產生單檔版、`mail/<id>.json` 與專刊清單 `mail/specials.json`;不動首頁、`current` 與分享縮圖。
+     試算表的專刊選單會讓 Allan 從清單選要寄哪一份,所以同月多份專刊不必「發一份、寄一份」。
 3. **連動資料**(月刊):
    - `internal-docs.js`:宣導主題影響到的程序書更新並標 `updated: "YYYY-MM"`;`org.js` 的議題、關注方、目標同步檢視。
    - `regulations.js`:新增/異動項目標 `isNew: true`(上一期的移除),更新 `TT.regsChecked`。這兩個檔全站共用,**改了立刻對所有期別生效**,所以放在發佈這一步做。

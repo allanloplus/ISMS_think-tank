@@ -1,0 +1,16 @@
+[
+ {
+  "issue": "sp-202611-vuln-deadline",
+  "label": "專刊 2026-11 弱點期限",
+  "topic": "弱點處置期限評估指引(3/14/60 天)",
+  "published": "2026-11-29",
+  "subject": "【Allan's ISMS智庫】專刊:弱點修補進入「3·14·60」倒數時代"
+ },
+ {
+  "issue": "sp-202611-ai-intel",
+  "label": "專刊 2026-11 AI 開發個案",
+  "topic": "AI 開發個案-資安情資蒐集自動化",
+  "published": "2026-11-29",
+  "subject": "【Allan's ISMS智庫】專刊:AI 寫程式,人負責「驗收」"
+ }
+]
