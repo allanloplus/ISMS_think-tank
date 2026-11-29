@@ -1,0 +1,27 @@
+主旨:【Allan's ISMS智庫】專刊:AI 寫程式,人負責「驗收」
+寄件人:ISMS智庫顧問 Allan Lo <isms@123hi.org>
+──────────────────────────────
+您好,
+
+Allan's ISMS智庫 發行了一期專刊:AI 開發個案-資安情資蒐集自動化。
+
+■ 專刊主題
+AI 寫程式,人負責「驗收」
+Allan 顧問用三天和 AI 協作,做出每天自動更新的資安情資看板,並把整個 PDCA 過程——連 AI 犯的錯——無私公開成教學個案。
+・三天、全部用免費平台:GitHub Actions 一天六次,自動蒐集 TWCERT、資安院、iThome、TechNews 的資安情資
+・驗收不是「跟以前像不像」:36 個 CVE 對照官方標準答案 36/36 一致,13 筆差異逐筆說得出原因
+・AI 也會翻車:排程其實沒在跑,而且沒人通知——改用外部監控自動補跑、寄信
+・專刊附「交代工作產生器」和「AI 驗收官」測驗,想學 AI 開發的初學者可以直接動手
+→ 完整解說:https://allanloplus.github.io/ISMS_think-tank/?issue=sp-202612-ai-intel#feature
+
+■ 進入智庫
+https://www.123hi.org/isms%E6%99%BA%E5%BA%AB
+(內部 ISMS 文件、外部法規庫、情資皆可搜尋)
+
+--
+ISMS智庫顧問 Allan Lo
+isms@123hi.org
+https://www.123hi.org
+
+您會收到這封信,是因為您是 Allan Lo 顧問的客戶,或曾申請訂閱並經同意。
+專刊為不定期發行。取消訂閱:{{UNSUBSCRIBE}}
