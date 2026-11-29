@@ -8,13 +8,13 @@
 | 路徑 | 內容 | 多久動一次 |
 |---|---|---|
 | `data/manifest.js` | 期別清單(含草稿與專刊)、`current`(最新已發佈月刊) | 每次出刊 |
-| `data/issues/YYYY-MM.js` | 當期:標題、對話、本期宣導 `feature`、小遊戲 `game`、情資 `intel`、`og` 縮圖文字 | 每月新增一檔 |
+| `data/issues/YYYY-MM.js` | 當期:標題、對話、本期宣導 `feature`、小遊戲 `game`、情資 `intel` | 每月新增一檔 |
 | `data/regulations.js` | 外部法規庫(`TT.sectors` 身分/產業別、`TT.regs`) | 每月檢視異動 |
 | `data/internal-docs.js` | 客戶內部 ISMS 四階文件摘要 | 文件改版時 |
 | `data/org.js` | 客戶組織:政策、目標、關注方、內外部議題 | 管審後或有變動時 |
 | `assets/js/app.js` | 主程式(渲染、搜尋、角色互動) | 通常不動 |
 | `assets/js/games/*.js` | 小遊戲模組,每月新增一個 | 每月 |
-| `tools/make_og.js` | 產生 `og-image.png` 分享縮圖與 favicon | 每月執行 |
+| `tools/make_og.js` | 產生全站通用的 `og-image.png` 分享縮圖與 favicon(不含任何一期的內容) | 品牌改版時 |
 | `tools/build_single.py` | 打包單一 HTML 到 `dist/`(可離線、可傳檔) | 每月執行 |
 | `tools/publish.js` | 發佈一期:`node tools/publish.js <id>`(草稿轉正式,並跑下面三個工具) | 每次發佈 |
 | `tools/make_mail.js` | 產生訂閱信 `mail/<id>.txt/.html`;已發佈的最新月刊另寫 `mail/latest.json`、已發佈的專刊寫 `mail/special.json`(Apps Script 讀這兩個檔) | 由 publish 執行;草稿預覽時手動 |
@@ -40,13 +40,14 @@
 3. **寫期別檔** `data/issues/<id>.js`,並在 `manifest.js` 的 `issues` 最前面加一行,**帶 `draft: true`**。
    - 月刊 id `YYYY-MM`;專刊 id `sp-YYYYMM-主題代號` 並加 `kind: "special"`。
    - `feature` 用區塊式(`blocks`),不必改 `app.js`。只有需要專屬互動元件時才寫程式。
-   - 月刊要有:`lawUpdates`、`lawWatch`、`intel`、`trends`、`game`、`og`、`dialogue`、`mailPoints`。專刊通常只要 `feature`。
+   - 月刊要有:`lawUpdates`、`lawWatch`、`intel`、`trends`、`game`、`dialogue`、`mailPoints`。專刊通常只要 `feature`。
    - **首頁「最新動態」**:左欄 `lawUpdates`(每筆要有日期、狀態、適用對象、官方連結,並以 `reg` 對應法規庫);右欄自動取 `intel` 中非「法規政策/標準動態」者。新異動加在最前面,超過約一年的舊項目移除。
 4. **月刊的新小遊戲**(每期必須不同):在 `assets/js/games/` 新增模組 `TT.games["<type>"] = { mount(root, cfg, TT) }`,並在 `index.html` 加一行 `<script>`。
    - 題材扣本期宣導;一局 2 分鐘內;要有阿拉雷/Allan 的表情回饋、分數與「複製成績分享」。
    - 已用過:`vuln-triage` 弱點急診室(2026-11;它讀 `feature.table`,只能配那一期)。
    - 點子庫:釣魚信找碴、資安事件通報時序排列、個資分級翻牌配對、通行碼強度拉霸、稽核員找缺失(點圖)、法規條文連連看、是非快問快答、資產曝露面掃雷。
-5. **草稿階段不要動**:`manifest.current`、`index.html` 的 `<title>` 與 `og:*`、`og-image.png`、`mail/latest.json`。這些都由發佈指令處理。
+5. **草稿階段不要動**:`manifest.current`、`mail/latest.json`。這些都由發佈指令處理。
+   - `index.html` 的 `<title>`、`og:*` 與 `og-image.png` 是**全站通用**的品牌文字與縮圖,任何一期都不要改成該期內容(FB/LINE 不執行程式,分享哪一期都只看得到這裡,放了特定期別就會過時)。
 6. **測試後 commit、push、開 PR**。合併後草稿就能在線上預覽:
    - 網站:`https://allanloplus.github.io/ISMS_think-tank/?issue=<id>`(頂端有紅色「草稿預覽」橫幅,不出現在任何清單,並標記不被搜尋引擎收錄)
    - 訂閱信預覽:`node tools/make_mail.js <id>` → `mail/<id>.html`(不會更新寄送用的檔案)
@@ -64,7 +65,7 @@
    ```bash
    node tools/publish.js <id>
    ```
-   - 月刊:拿掉 `draft`、把 `current` 指到這一期、更新 `index.html` 的標題與分享文字、重做分享縮圖、單檔版、`mail/latest.json`。
+   - 月刊:拿掉 `draft`、把 `current` 指到這一期、單檔版、`mail/latest.json`。
    - 專刊:拿掉 `draft`、產生單檔版與 `mail/special.json`;不動首頁、`current` 與分享縮圖。
 3. **連動資料**(月刊):
    - `internal-docs.js`:宣導主題影響到的程序書更新並標 `updated: "YYYY-MM"`;`org.js` 的議題、關注方、目標同步檢視。
@@ -115,7 +116,7 @@ Allan 的優化版程序文件在他本機 `D:\AI_Project\ISMS2027_Allan版\ISMS
 
 - 預設為淺色「晨光白」(`<html data-theme="light">`,變數在 `style.css` 末段);原深色版保留在 `:root`,網址加 `?theme=dark` 可看。
 - 新增樣式時顏色一律用 CSS 變數(`--tx`、`--card`、`--teal`、`rgba(var(--ovc),…)` 等),不要寫死色碼,兩種主題才都正常。
-- 分享縮圖配色在 `tools/make_og.js`,跟著淺色主題;`og.nums` 的顏色要用深一點的色碼。
+- 分享縮圖配色在 `tools/make_og.js`,跟著淺色主題。
 
 ## 內容原則
 
@@ -123,4 +124,4 @@ Allan 的優化版程序文件在他本機 `D:\AI_Project\ISMS2027_Allan版\ISMS
 - 內部文件屬客戶機敏資訊:真實客戶版不要放在公開網址,改用單檔版或有存取控制的託管。
 - 角色圖在 `assets/img/chars/`(`allan-*`、`arale-*`:smile/laugh/think/confused/surprised/point/wink/talk/explain/cry/cheer/full)。
   角色設定圖由 Allan 提供,不要自行生成或改畫角色。
-- 分享縮圖 1200×630,左側文字、右側兩位角色;標題要短,數字要大。
+- 分享縮圖 1200×630,左側品牌文字、右側兩位角色;全站通用,不放期別標題、數字或日期。改版後執行 `node tools/make_og.js`,把 `index.html` 裡 `og-image.png?v=` 的數字加 1,再請 Allan 用 FB 分享偵錯工具「重新抓取」。
