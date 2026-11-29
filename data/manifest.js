@@ -14,7 +14,7 @@ TT.manifest = {
   contact: { title: "ISMS智庫顧問", name: "Allan Lo", email: "isms@123hi.org", web: "https://www.123hi.org" },
   current: "2026-11",
   issues: [
-    { id: "sp-202612-ai-intel", label: "專刊 2026-12", topic: "AI 開發個案-資安情資蒐集自動化", kind: "special", icon: "🤖", draft: true },
+    { id: "sp-202611-ai-intel", label: "專刊 2026-11", topic: "AI 開發個案-資安情資蒐集自動化", kind: "special", icon: "🤖" },
     { id: "2026-11", label: "2026 年 11 月號", topic: "弱點處置期限評估指引", game: "弱點急診室", gameIcon: "🚑" }
   ]
 };

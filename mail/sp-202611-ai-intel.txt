@@ -12,7 +12,7 @@ Allan 顧問用三天和 AI 協作,做出每天自動更新的資安情資看板
 ・驗收不是「跟以前像不像」:36 個 CVE 對照官方標準答案 36/36 一致,13 筆差異逐筆說得出原因
 ・AI 也會翻車:排程其實沒在跑,而且沒人通知——改用外部監控自動補跑、寄信
 ・專刊附「交代工作產生器」和「AI 驗收官」測驗,想學 AI 開發的初學者可以直接動手
-→ 完整解說:https://allanloplus.github.io/ISMS_think-tank/?issue=sp-202612-ai-intel#feature
+→ 完整解說:https://allanloplus.github.io/ISMS_think-tank/?issue=sp-202611-ai-intel#feature
 
 ■ 進入智庫
 https://www.123hi.org/isms%E6%99%BA%E5%BA%AB
