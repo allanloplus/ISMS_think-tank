@@ -7,7 +7,7 @@ window.TT = window.TT || {};
 
   TT.issue = {
     id: "sp-202611-ai-intel",
-    label: "專刊 2026-11",
+    label: "專刊 2026-11 AI 開發個案",
     published: "2026-11-29",
     headline: "AI 寫程式,\n人負責「驗收」",
     sub: "Allan 顧問用三天和 AI 協作,做出每天自動更新的資安情資看板,並把整個 PDCA 過程——連 AI 犯的錯——無私公開成教學個案。",
