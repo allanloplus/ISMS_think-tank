@@ -7,9 +7,10 @@
 
 ```js
 { id: "2026-12", label: "2026 年 12 月號", topic: "本期主題", game: "遊戲名稱", gameIcon: "🎣", draft: true },
-{ id: "sp-202612-ai-agent", label: "專刊 2026-12", topic: "AI Agent 安全", kind: "special", icon: "🤖", draft: true },
+{ id: "sp-202612-ai-agent", label: "專刊 2026-12", topic: "AI Agent 安全", kind: "special", icon: "🤖", date: "2026-12-15", blurb: "首頁橫幅與專刊區顯示的一句話", draft: true },
 ```
 
+- 專刊的 `date`(發行日,45 天內顯示 NEW)與 `blurb`(一句話介紹)會用在首頁頂端的「NEW 專刊」橫幅、導覽列「📚 專刊」與專刊區;最新一期專刊會自動上橫幅。
 - `draft: true`:草稿。不出現在任何清單,只能用 `?issue=<id>` 開;發佈時由 `tools/publish.js` 拿掉。
 - 每筆維持單行。
 

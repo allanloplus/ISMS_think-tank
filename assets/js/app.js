@@ -178,13 +178,27 @@
   }
 
   /* ───────── 專刊列表(有已發佈的專刊時才出現) ───────── */
+  /* 「NEW」:專刊在 manifest 的 date 起算 45 天內 */
+  const isNew = (m) => m.date && Date.now() - new Date(m.date + "T00:00:00+08:00") < 45 * 864e5;
   function renderSpecials(I) {
     const list = (TT.specials || []).filter((m) => m.id !== I.id || !m.draft);
     if (!list.length || TT.inline) return;
+    // 導覽列:專刊入口(放在「訂閱」前面)
+    const sub = $("#navLinks .nav-sub"), nl = document.createElement("a");
+    nl.href = "#specials"; nl.className = "nav-sp"; nl.innerHTML = `📚 專刊${list.some(isNew) ? "<sup>NEW</sup>" : ""}`;
+    sub.before(nl); nl.onclick = () => $("#navLinks").classList.remove("open");
+    // 英雄區:最新一期專刊的醒目橫幅(在專刊頁本身不顯示)
+    const top = list[0];
+    if (top.id !== I.id) {
+      const f = $("#spFlag");
+      f.href = TT.href(top); f.hidden = false;
+      f.innerHTML = `<em>${isNew(top) ? "NEW " : ""}專刊</em><i>${top.icon || "📘"}</i><span><b>${esc(top.topic || top.label)}</b>${top.blurb ? `<small>${esc(top.blurb)}</small>` : ""}</span><u>去看 →</u>`;
+    }
     $("#specials").hidden = false;
-    $("#specials").innerHTML = `<div class="arcade rv"><h3>📚 專刊 <small>月刊之外,不定期的單一主題</small></h3><div class="arcade-list">${list.map((m) =>
-      m.id === I.id ? `<span class="on"><i>${m.icon || "📘"}</i><b>${esc(m.topic || m.label)}</b><small>${esc(m.label)} · 正在看</small></span>`
-        : `<a href="${TT.href(m)}"><i>${m.icon || "📘"}</i><b>${esc(m.topic || m.label)}</b><small>${esc(m.label)} · 去看 ▶</small></a>`).join("")}</div></div>`;
+    $("#specials").innerHTML = `<div class="sp-box rv"><h3>📚 專刊 <small>月刊之外,不定期的單一主題深度企劃</small></h3><div class="sp-list">${list.map((m) => {
+      const here = m.id === I.id, tag = here ? "span" : "a";
+      return `<${tag} class="sp-card${here ? " on" : ""}" ${here ? "" : `href="${TT.href(m)}"`}><i>${m.icon || "📘"}</i><div><small>${esc(m.label)}${isNew(m) ? ' <em class="sp-new">NEW</em>' : ""}</small><b>${esc(m.topic || m.label)}</b>${m.blurb ? `<p>${esc(m.blurb)}</p>` : ""}</div><span class="sp-go">${here ? "正在看" : "閱讀專刊 →"}</span></${tag}>`;
+    }).join("")}</div></div>`;
   }
 
   /* ───────── 本期宣導:區塊式(feature.blocks)─────────
