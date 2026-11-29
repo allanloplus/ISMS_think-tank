@@ -24,7 +24,7 @@
   /* ── 載入期別 ── */
   const want = new URLSearchParams(location.search).get("issue");
   const known = TT.manifest.issues.map((i) => i.id);
-  const issueId = known.includes(want) ? want : TT.manifest.current;
+  const issueId = TT.inline && TT.issue ? TT.issue.id : known.includes(want) ? want : TT.manifest.current;   // 單檔版:用內嵌的那一期(可能是專刊或草稿)
   if (TT.issue && TT.issue.id === issueId) Promise.resolve().then(init); // 單檔版:期別已內嵌
   else {
     const s = document.createElement("script");
@@ -36,31 +36,47 @@
 
   function init() {
     const I = TT.issue, O = TT.org;
-    const M = TT.manifest, isPast = I.id !== M.current, single = !!TT.inline;
-    $("#issueLabel").innerHTML = isPast ? `過往期別:<b>${esc(I.label)}</b>` : `本智庫每月更新,本期為 <b>${esc(I.label)}</b>`;
+    const M = TT.manifest, single = !!TT.inline;
+    // 期別狀態:草稿(未發佈)、專刊(不定期主題)、過往月刊、最新月刊
+    const meta = M.issues.find((m) => m.id === I.id) || {}, isDraft = !!meta.draft, isSpecial = meta.kind === "special";
+    const isPast = !isDraft && !isSpecial && I.id !== M.current;
+    TT.pub = M.issues.filter((m) => !m.draft || m.id === I.id);          // 清單只列已發佈的(正在看的草稿例外)
+    TT.monthly = TT.pub.filter((m) => m.kind !== "special"); TT.specials = TT.pub.filter((m) => m.kind === "special");
+    TT.href = (m) => (single ? "#" : m.id === M.current ? location.pathname : "?issue=" + m.id);
+    // 期別檔可以只寫需要的部分,缺的欄位在這裡補預設值
+    I.intel = I.intel || []; I.trends = I.trends || []; I.lawUpdates = I.lawUpdates || []; I.changelog = I.changelog || [];
+    if (!I.dialogue || !I.dialogue.length) I.dialogue = [{ who: "arale", face: "wink", text: "歡迎來到 " + I.label + "!" }, { who: "allan", face: "smile", text: "往下看本期重點,有問題隨時搜尋智庫。" }];
+    if (isDraft) { const r = document.createElement("meta"); r.name = "robots"; r.content = "noindex,nofollow"; document.head.appendChild(r); }
+    $("#issueLabel").innerHTML = isDraft ? `草稿預覽:<b>${esc(I.label)}</b>` : isSpecial ? `專刊:<b>${esc(I.label)}</b>` : isPast ? `過往期別:<b>${esc(I.label)}</b>` : `本智庫每月更新,本期為 <b>${esc(I.label)}</b>`;
     $("#orgName").textContent = O.name + " 專屬版";
     // 期別切換(單檔版只含一期,不提供切換)
     const sel = $("#issueSel");
-    sel.innerHTML = M.issues.filter((m) => !single || m.id === I.id).map((m) => `<option value="${m.id}" ${m.id === I.id ? "selected" : ""}>${esc(m.label)}${m.id === M.current ? "(最新)" : ""}</option>`).join("");
-    sel.disabled = single || M.issues.length < 2;
+    const opt = (m) => `<option value="${m.id}" ${m.id === I.id ? "selected" : ""}>${esc(m.label)}${m.draft ? "(草稿)" : m.id === M.current ? "(最新)" : ""}</option>`;
+    const shown = TT.pub.filter((m) => !single || m.id === I.id);
+    sel.innerHTML = TT.specials.length && !single ? `<optgroup label="月刊">${TT.monthly.map(opt).join("")}</optgroup><optgroup label="專刊">${TT.specials.map(opt).join("")}</optgroup>` : shown.map(opt).join("");
+    sel.disabled = single || shown.length < 2;
     sel.onchange = () => (location.href = sel.value === M.current ? location.pathname : "?issue=" + sel.value);
-    if (isPast) {
-      const cur = M.issues.find((m) => m.id === M.current);
-      $("#pastbar").innerHTML = `📚 您正在看<b>過往期別(${esc(I.label)})</b>,情資與法規重點可能已非最新。<a href="${location.pathname}">回到最新一期${cur ? ":" + esc(cur.label) : ""} →</a>`;
+    if (isDraft || isSpecial || isPast) {
+      const cur = M.issues.find((m) => m.id === M.current), back = single ? "" : `<a href="${location.pathname}">${isSpecial ? "看最新月刊" : "回到最新一期"}${cur ? ":" + esc(cur.label) : ""} →</a>`;
+      $("#pastbar").innerHTML = isDraft ? `📝 <b>草稿預覽(${esc(I.label)})</b>:尚未發佈,內容仍會調整,請勿轉寄此網址。${back}`
+        : isSpecial ? `📚 這是<b>專刊</b>:${esc(meta.topic || I.label)}。${back}`
+        : `📚 您正在看<b>過往期別(${esc(I.label)})</b>,情資與法規重點可能已非最新。${back}`;
+      $("#pastbar").className = "pastbar" + (isDraft ? " draft" : isSpecial ? " special" : "");
       $("#pastbar").hidden = false; document.body.classList.add("past");
     }
     $("#headline").textContent = I.headline;
     $("#heroSub").textContent = I.sub;
     // 本期焦點:標題整塊可點,下方按鈕直達解說/互動/遊戲/原文(可由期別檔的 focusLinks 覆寫)
-    const fl = I.focusLinks || [{ t: "看完整解說", href: "#feature", main: true }, { t: "🎮 玩本期小遊戲", href: "#game" }];
+    const fl = I.focusLinks || [{ t: "看完整解說", href: "#feature", main: true }].concat(I.game ? [{ t: "🎮 玩本期小遊戲", href: "#game" }] : []);
     $("#focusLink").href = fl[0].href;
     $("#focusLinks").innerHTML = fl.map((l) => `<a class="${l.main ? "btn" : "btn ghost"}" href="${esc(l.href)}" ${/^https?:/.test(l.href) ? 'target="_blank" rel="noopener"' : ""}>${esc(l.t)}${l.main ? " →" : ""}</a>`).join("");
-    $("#footIssue").textContent = I.label + " · 發行日 " + I.published;
+    $("#footIssue").textContent = I.label + (isDraft ? " · 草稿" : " · 發行日 " + I.published);
     document.title = `Allan's ISMS智庫｜${I.label}`;
     renderHero(I);
     renderLatest(I);
+    renderSpecials(I);
     renderFeature(I.feature);
-    renderGame(I.game);
+    if (I.game) renderGame(I.game); else hideSec("game");
     renderPolicy(O);
     renderInternal();
     renderExternal();
@@ -119,6 +135,9 @@
     el.after(b);
   }
 
+  /* 這一期沒有的區塊(例如專刊沒有小遊戲、沒有情資)整段隱藏,導覽列的連結也一起拿掉 */
+  function hideSec(id) { $("#" + id).hidden = true; $$(`#navLinks a[href="#${id}"]`).forEach((a) => (a.hidden = true)); }
+
   const secHead = (kicker, title, desc, who, f, line) => `
     <div class="sec-head rv">
       <div><div class="kicker">${esc(kicker)}</div><h2>${esc(title)}</h2>${desc ? `<p>${esc(desc)}</p>` : ""}</div>
@@ -130,6 +149,7 @@
   function renderLatest(I) {
     const laws = (I.lawUpdates || []).slice().sort((a, b) => b.date.localeCompare(a.date));
     const news = I.intel.map((x, i) => ({ x, i })).filter(({ x }) => x.cat !== "法規政策" && x.cat !== "標準動態").sort((a, b) => b.x.date.localeCompare(a.x.date));
+    if (!laws.length && !news.length) { $("#heroCta").hidden = true; return hideSec("latest"); }
     $("#heroCta").innerHTML = `<a href="#latest" data-pane="law"><i>🏛</i><span><b>法令法規異動</b><small>政府機關必看 · ${laws.length} 則</small></span></a><a href="#latest" data-pane="news"><i>🏢</i><span><b>重要資安情資</b><small>民間企業必看 · ${news.length} 則</small></span></a>`;
     const st = (s) => `<em class="st st-${{ 已發布: "pub", 已施行: "on", 已生效: "on", 預告中: "draft", 待施行: "wait", 即將生效: "wait" }[s] || "pub"}">${esc(s)}</em>`;
     const lawRow = (u) => `<li class="${u.hot ? "hot" : ""}"><time>${u.date.slice(0, 4)}<b>${md(u.date)}</b></time><div>
@@ -143,11 +163,11 @@
       <div class="lt-tabs rv" id="ltTabs"><button class="on" data-pane="law">🏛 法令法規異動 <i>${laws.length}</i></button><button data-pane="news">🏢 重要資安情資 <i>${news.length}</i></button></div>
       <div class="lt-grid show-law" id="ltGrid">
         <div class="lt-col law rv"><h3><i>🏛</i>近期法令法規異動<small>政府機關最關心</small></h3>
-          <ul class="lt-list" id="ltLaw">${laws.map(lawRow).join("")}</ul>
+          <ul class="lt-list" id="ltLaw">${laws.map(lawRow).join("") || '<li class="lt-none">本期沒有新的法規異動。</li>'}</ul>
           ${watch ? `<div class="lt-watch"><h4>⏳ 追蹤中:還沒生效,但要先準備</h4><ul>${watch}</ul></div>` : ""}
           <a class="lt-all" href="#external">看完整外部法規庫(${(TT.regs || []).length} 項,可依產業別查)→</a></div>
         <div class="lt-col news rv"><h3><i>🏢</i>近期重要資安情資<small>民間企業最關心</small></h3>
-          <ul class="lt-list" id="ltNews">${news.map(newsRow).join("")}</ul>
+          <ul class="lt-list" id="ltNews">${news.map(newsRow).join("") || '<li class="lt-none">本期沒有新的資安情資。</li>'}</ul>
           <a class="lt-all" href="#intel">看全部情資與建議行動(${I.intel.length} 則)→</a></div>
       </div>`;
     more("#ltLaw"); more("#ltNews");
@@ -157,8 +177,45 @@
     $("#ltNews").addEventListener("click", (e) => { const a = e.target.closest("[data-intel]"); if (a) { e.preventDefault(); jump("#intel-" + a.dataset.intel); } });
   }
 
+  /* ───────── 專刊列表(有已發佈的專刊時才出現) ───────── */
+  function renderSpecials(I) {
+    const list = (TT.specials || []).filter((m) => m.id !== I.id || !m.draft);
+    if (!list.length || TT.inline) return;
+    $("#specials").hidden = false;
+    $("#specials").innerHTML = `<div class="arcade rv"><h3>📚 專刊 <small>月刊之外,不定期的單一主題</small></h3><div class="arcade-list">${list.map((m) =>
+      m.id === I.id ? `<span class="on"><i>${m.icon || "📘"}</i><b>${esc(m.topic || m.label)}</b><small>${esc(m.label)} · 正在看</small></span>`
+        : `<a href="${TT.href(m)}"><i>${m.icon || "📘"}</i><b>${esc(m.topic || m.label)}</b><small>${esc(m.label)} · 去看 ▶</small></a>`).join("")}</div></div>`;
+  }
+
+  /* ───────── 本期宣導:區塊式(feature.blocks)─────────
+     新的月刊與專刊都用這種寫法:在期別檔列出一個個內容區塊,不必改程式。區塊種類見 data/issues/TEMPLATE.md。 */
+  function renderBlocks(F) {
+    const P = (t) => String(t == null ? "" : t).split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    const H = (b) => (b.h ? `<h3>${esc(b.h)}</h3>` : "");
+    const ext = (h) => (/^https?:/.test(h) ? 'target="_blank" rel="noopener"' : "");
+    const R = {
+      text: (b) => `<div class="card rv">${H(b)}${P(b.t)}</div>`,
+      cards: (b) => `${b.h ? `<h3 class="sub rv">${esc(b.h)}</h3>` : ""}<div class="b-cards rv" style="--n:${b.cols || Math.min(3, b.items.length)}">${b.items.map((x) => `<div class="card">${x.icon ? `<i class="b-ico">${esc(x.icon)}</i>` : ""}<h3>${esc(x.h)}</h3>${P(x.t)}</div>`).join("")}</div>`,
+      numbers: (b) => `<div class="countdown rv" style="grid-template-columns:repeat(${Math.min(4, b.items.length)},1fr)">${b.items.map((x) => `<div class="cd ${x.color || "d0"}"><b>${esc(x.n)}</b><span>${esc(x.unit || "")}</span><em>${esc(x.label || "")}</em></div>`).join("")}</div>`,
+      list: (b) => `<div class="card rv">${H(b)}<ul class="ticks">${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`,
+      steps: (b) => `<div class="card rv">${H(b)}<ol class="b-steps">${b.items.map((x) => `<li><b>${esc(x.h)}</b>${x.t ? `<span>${esc(x.t)}</span>` : ""}</li>`).join("")}</ol></div>`,
+      table: (b) => `<div class="card rv tbl-wrap">${H(b)}<div class="tbl-scroll"><table class="tbl b-tbl"><thead><tr>${b.head.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`,
+      callout: (b) => `<p class="note rv ${b.tone === "warn" ? "warn" : ""}">${b.h ? `<b>${esc(b.h)}:</b>` : ""}${esc(b.t)}</p>`,
+      compare: (b) => `<div class="b-two rv">${[["ok", b.left], ["ng", b.right]].map(([c, s]) => `<div class="card b-cmp ${c}"><h3>${esc(s.h)}</h3><ul>${s.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>`,
+      faq: (b) => `<div class="card rv">${H(b)}<div class="parties">${b.items.map((x) => `<details><summary>${esc(x.q)}</summary>${P(x.a)}</details>`).join("")}</div></div>`,
+      actions: (b) => `<div class="card rv todo">${H(b)}<div class="todo-list">${b.items.map((a) => `<label><input type="checkbox"><span>${a.who ? `<em>${esc(a.who)}</em>` : ""}${esc(a.text)}${a.doc ? ` <a href="#" data-doc="${esc(a.doc)}">${esc(a.doc)} ↗</a>` : ""}</span></label>`).join("")}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ""}</div>`,
+      say: (b) => `<div class="aside-say ${b.who || "arale"} rv b-say"><img src="${face(b.who || "arale", b.face || "explain")}" alt="${NAMES[b.who || "arale"]}"><span>${esc(b.t)}</span></div>`,
+      links: (b) => `<div class="focus-links rv">${b.items.map((l) => `<a class="btn ghost" href="${esc(l.href)}" ${ext(l.href)}>${esc(l.t)}</a>`).join("")}</div>`
+    };
+    const s = F.say || {};
+    $("#feature").innerHTML = secHead(F.tag || "本期宣導", F.title, [F.issuer, F.issued].filter(Boolean).join(" · "), s.t ? s.who || "allan" : null, s.face || "point", s.t)
+      + `<div class="blocks">${F.blocks.map((b) => (R[b.type] ? R[b.type](b) : `<p class="note warn">未知的區塊種類:${esc(b.type)}</p>`)).join("")}</div>`
+      + (F.sourceNote ? `<p class="muted small rv" style="margin-top:14px">${esc(F.sourceNote)}</p>` : "");
+  }
+
   /* ───────── 本期宣導 ───────── */
   function renderFeature(F) {
+    if (F.blocks) return renderBlocks(F);   // 區塊式;沒有 blocks 的是 2026-11 弱點指引的專用版型
     const V = TT.vuln;
     const rows = F.table.map((d, i) => {
       const b = [(i & 8) === 0, (i & 4) === 0, (i & 2) === 0, (i & 1) === 0];
@@ -253,7 +310,7 @@
   /* ───────── 小遊戲 ───────── */
   function renderGame(G) {
     $("#game").innerHTML = secHead("本期小遊戲 · 每月換新", G.title, G.tagline, "arale", "cheer", "玩一局只要 2 分鐘,挑戰首席資安官!") + `<div class="game rv" id="gameRoot"></div>
-      <div class="arcade rv"><h3>🕹 歷期小遊戲 <small>每月一款,過去的都還能玩</small></h3><div class="arcade-list">${TT.manifest.issues.map((m) => {
+      <div class="arcade rv"><h3>🕹 歷期小遊戲 <small>每月一款,過去的都還能玩</small></h3><div class="arcade-list">${TT.pub.filter((m) => m.game).map((m) => {
         const here = m.id === TT.issue.id, latest = m.id === TT.manifest.current;
         return here ? `<span class="on"><i>${m.gameIcon || "🎮"}</i><b>${esc(m.game)}</b><small>${esc(m.label)} · 正在玩</small></span>`
           : TT.inline ? "" : `<a href="${latest ? location.pathname : "?issue=" + m.id}#game"><i>${m.gameIcon || "🎮"}</i><b>${esc(m.game)}</b><small>${esc(m.label)}${latest ? " · 最新" : ""} · 去玩 ▶</small></a>`;
@@ -372,6 +429,7 @@
 
   /* ───────── 情資雷達 ───────── */
   function renderIntel(I) {
+    if (!I.intel.length) return hideSec("intel");
     const cats = ["全部"].concat([...new Set(I.intel.map((x) => x.cat))]);
     $("#intel").innerHTML = secHead("情資雷達", "本期內外部資安議題情資", "每則都附「對 ISMS 的建議行動」與來源連結。", "arale", "surprised", "這個月 KEV 清單超熱鬧,邊界設備要顧好!") + `
       <div class="trends rv">${I.trends.map((t, i) => `<div><i>${i + 1}</i><b>${esc(t.h)}</b><span>${esc(t.t)}</span></div>`).join("")}</div>
@@ -393,11 +451,13 @@
 
   /* ───────── 關於/更新 ───────── */
   function renderAbout(I) {
+    const arc = (list) => list.map((m) => `<div class="arc ${m.id === I.id ? "on" : ""}"><div><b>${esc(m.label)}${m.draft ? ' <i class="new">草稿</i>' : m.id === TT.manifest.current ? ' <i class="new">最新</i>' : ""}</b><span>${esc(m.topic || "")}${m.game ? " · " + (m.gameIcon || "🎮") + " " + esc(m.game) : ""}</span></div>
+          ${TT.inline ? "" : `<div class="arc-btns">${m.id === I.id ? "<em>目前顯示</em>" : `<a href="${TT.href(m)}">線上看</a>`}${m.draft ? "" : `<a href="dist/Allans-ISMS-ThinkTank-${m.id}.html" target="_blank" rel="noopener" title="發行當時的完整封存版,含當時的法規庫與內部文件">單檔封存版 ↗</a>`}</div>`}</div>`).join("");
     $("#about").innerHTML = secHead("關於本智庫", "每月更新,持續累積", "", null) + `
       <div class="f-two">
-        <div class="card rv"><h3>本期更新內容</h3><ul class="ticks">${I.changelog.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>
-        <div class="card rv"><h3>歷期智庫</h3><div class="archive">${TT.manifest.issues.map((m) => `<div class="arc ${m.id === I.id ? "on" : ""}"><div><b>${esc(m.label)}${m.id === TT.manifest.current ? ' <i class="new">最新</i>' : ""}</b><span>${esc(m.topic)} · ${m.gameIcon || "🎮"} ${esc(m.game)}</span></div>
-          ${TT.inline ? "" : `<div class="arc-btns">${m.id === I.id ? "<em>目前顯示</em>" : `<a href="${m.id === TT.manifest.current ? location.pathname : "?issue=" + m.id}">線上看</a>`}<a href="dist/Allans-ISMS-ThinkTank-${m.id}.html" target="_blank" rel="noopener" title="當月完整封存版,含當時的法規庫與內部文件">單檔封存版 ↗</a></div>`}</div>`).join("")}</div>
+        <div class="card rv"><h3>本期更新內容</h3><ul class="ticks">${I.changelog.map((c) => `<li>${esc(c)}</li>`).join("") || "<li>(本期未列更新紀錄)</li>"}</ul></div>
+        <div class="card rv"><h3>歷期智庫</h3><div class="archive">${arc(TT.monthly)}</div>
+        ${TT.specials.length ? `<h3 style="margin-top:18px">專刊</h3><div class="archive">${arc(TT.specials)}</div>` : ""}
         <p class="muted small">線上版的法規庫與內部文件一律顯示最新狀態;要看當月原貌請開「單檔封存版」。</p>
         <p><a class="btn ghost" href="${TT.inline ? TT.manifest.url : ""}subscribe.html">📬 訂閱每月電子報</a></p>
         <p class="muted small">系統設計:Allan Lo 顧問,每月彙整法規異動與情資後發行。Allan\'s 分享:<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a></p></div>
@@ -414,9 +474,12 @@
     (TT.regs || []).forEach((r) => { const s = (TT.sectors || []).find((x) => x.id === r.sector) || {}; add({ scope: "external", kind: s.name || "法規", title: r.title, tags: r.auth + " " + (r.tags || []).join(" "), text: r.points.join(" "), go: () => openReg(r.id) }); });
     (I.lawUpdates || []).forEach((u) => add({ scope: "external", kind: "法規異動 · " + u.st, title: u.title, tags: u.date + " " + u.who, text: u.who + " " + u.st + " " + u.date, go: () => (u.reg ? openReg(u.reg) : jump("#latest")) }));
     I.intel.forEach((x, i) => add({ scope: "intel", kind: x.cat, title: x.title, tags: x.date, text: x.summary + " " + x.action, go: () => jump("#intel-" + i) }));
-    add({ scope: "issue", kind: "本期宣導", title: F.title, tags: "弱點 修補 期限 KEV 3天 14天 60天", text: [F.why, F.basis, F.definition].concat(F.scope, F.indicators.map((x) => x.name + x.q + x.tip), F.rules.map((r) => r.h + r.t)).join(" "), go: () => jump("#feature") });
-    F.mitigations.forEach((m) => add({ scope: "issue", kind: "補償性控制", title: m.name, text: m.text, go: () => jump("#feature .mit") }));
-    add({ scope: "issue", kind: "小遊戲", title: I.game.title, text: I.game.tagline, go: () => jump("#game") });
+    if (F.blocks) add({ scope: "issue", kind: "本期宣導", title: F.title, tags: (F.tags || []).join(" "), text: JSON.stringify(F.blocks).replace(/[\[\]{}":,\\]+|\b(type|items|rows|head|icon|color|face|who|href|cols|tone|doc)\b/g, " "), go: () => jump("#feature") });
+    else {
+      add({ scope: "issue", kind: "本期宣導", title: F.title, tags: "弱點 修補 期限 KEV 3天 14天 60天", text: [F.why, F.basis, F.definition].concat(F.scope, F.indicators.map((x) => x.name + x.q + x.tip), F.rules.map((r) => r.h + r.t)).join(" "), go: () => jump("#feature") });
+      F.mitigations.forEach((m) => add({ scope: "issue", kind: "補償性控制", title: m.name, text: m.text, go: () => jump("#feature .mit") }));
+    }
+    if (I.game) add({ scope: "issue", kind: "小遊戲", title: I.game.title, text: I.game.tagline, go: () => jump("#game") });
     add({ scope: "org", kind: "資安政策", title: O.name + " 資訊安全政策", tags: "政策 CIA", text: O.policy.statement + O.policy.slogan + O.policy.principles.map((p) => p.name + p.text).join(" ") + O.policy.commitments.join(" "), go: () => jump("#policy") });
     O.objectives.forEach((o) => add({ scope: "org", kind: "資安目標", title: o.name, text: `目標 ${o.target} 目前 ${o.value}${o.unit} ${o.owner}`, go: () => jump("#policy .objs") }));
     O.parties.forEach((p) => add({ scope: "org", kind: p.special ? "特殊關注方" : "關注方", title: p.name, text: p.needs + " " + p.how, go: () => jump("#policy .parties") }));
@@ -484,7 +547,7 @@
     const tips = {
       top: ["wink", "嗨!我是阿拉雷,點我可以直接搜尋智庫喔!"],
       latest: ["surprised", "公務機關看法規異動,企業看資安情資,都在這!"],
-      feature: ["explain", "試試看試算器:把四個答案切一切,期限會跟著變!"],
+      feature: TT.issue.feature.blocks ? ["explain", "這是本期重點,往下慢慢看;行動清單可以直接打勾!"] : ["explain", "試試看試算器:把四個答案切一切,期限會跟著變!"],
       game: ["cheer", "弱點急診室開張!看你能拿幾分~"],
       policy: ["think", "考考你:資安政策的四個原則是哪四個?"],
       internal: ["explain", "標「本期修訂」的文件,記得通知相關同仁重新閱讀。"],

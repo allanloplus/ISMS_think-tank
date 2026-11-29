@@ -7,7 +7,7 @@
 
 | 路徑 | 內容 | 多久動一次 |
 |---|---|---|
-| `data/manifest.js` | 期別清單、`current` 期別 | 每月 |
+| `data/manifest.js` | 期別清單(含草稿與專刊)、`current`(最新已發佈月刊) | 每次出刊 |
 | `data/issues/YYYY-MM.js` | 當期:標題、對話、本期宣導 `feature`、小遊戲 `game`、情資 `intel`、`og` 縮圖文字 | 每月新增一檔 |
 | `data/regulations.js` | 外部法規庫(`TT.sectors` 身分/產業別、`TT.regs`) | 每月檢視異動 |
 | `data/internal-docs.js` | 客戶內部 ISMS 四階文件摘要 | 文件改版時 |
@@ -16,44 +16,67 @@
 | `assets/js/games/*.js` | 小遊戲模組,每月新增一個 | 每月 |
 | `tools/make_og.js` | 產生 `og-image.png` 分享縮圖與 favicon | 每月執行 |
 | `tools/build_single.py` | 打包單一 HTML 到 `dist/`(可離線、可傳檔) | 每月執行 |
-| `tools/make_mail.js` | 產生訂閱信 `mail/<期別>.txt/.html` 與 `mail/latest.json`(Apps Script 寄送時讀這個檔) | 每月執行 |
+| `tools/publish.js` | 發佈一期:`node tools/publish.js <id>`(草稿轉正式,並跑下面三個工具) | 每次發佈 |
+| `tools/make_mail.js` | 產生訂閱信 `mail/<id>.txt/.html`;已發佈的最新月刊另寫 `mail/latest.json`、已發佈的專刊寫 `mail/special.json`(Apps Script 讀這兩個檔) | 由 publish 執行;草稿預覽時手動 |
+| `data/issues/TEMPLATE.md` | 期別檔寫法與區塊種類 | 新增區塊種類時 |
 | `subscribe.html` | 申請/取消訂閱頁;呼叫 `manifest.js` 的 `subscribeApi` | 通常不動 |
 | `subscription/` | Google Apps Script 原始碼與設定說明(名單在 Allan 的 Google 試算表,不在 repo) | 通常不動 |
 | `sources/YYYY-MM/` | 當期引用的原始文件(指引 PDF 等) | 每月 |
 
-## 每月更新 SOP(Allan 說「出下一期」時照做)
+## 出刊流程:草稿 → 調整 → 發佈
 
-1. **確認主題**:問 Allan 本期宣導主題與附件;沒有指定就從近一個月法規異動中提議 2~3 個。
+月刊與專刊都走同一套流程。期別檔的寫法與所有欄位見 `data/issues/TEMPLATE.md`。
+
+### A. 建立草稿(Allan 說「開始做 12 月號」「做一期○○專刊」時)
+
+1. **確認主題**:問 Allan 主題與附件;月刊沒有指定就從近一個月法規異動中提議 2~3 個。
 2. **查證情資與法規**(一定要上網查,不可只憑記憶):
    - 公務機關:資安署(moda.gov.tw/ACS)、全國法規資料庫、個資會籌備處、國科會(AI)。
    - 產業別:金管會、證交所、衛福部、NCC、經濟部、數發部;跨國看 EU / CISA / ISO。
    - 弱點:直接比對 CISA KEV 官方清單,不可編造 CVE 編號。
    - 每則情資附來源連結;只有媒體摘要、沒讀到原文者標 `v: "partial"`(畫面顯示「待覆核」)。
    - 第二手資料與官方原文衝突時,以官方原文為準並在回報中說明。
-3. **新增期別檔**:複製上一期 `data/issues/YYYY-MM.js` → 改 `id / label / published / headline / sub / focusLinks / og / dialogue / lawUpdates / lawWatch / feature / game / intel / trends / changelog`。
-   - **本期焦點**:首頁大標(`headline` + `sub`)整塊連到 `focusLinks` 的第一筆;`focusLinks` 是標題下方的直達按鈕(完整解說、互動元件、小遊戲、官方原文),每期依主題調整。
-   - **首頁「最新動態」**:左欄 `lawUpdates`(近期法令法規異動,政府機關最關心;每筆要有日期、狀態、適用對象、官方連結,並以 `reg` 對應法規庫)與 `lawWatch`(尚未生效但要先準備的);右欄自動取 `intel` 中非「法規政策/標準動態」者(民間企業最關心)。每月把新異動加在最前面,超過約一年的舊項目移除。
-   - `feature` 的結構可依主題調整;若與弱點指引版型差異大,在 `app.js` 的 `renderFeature` 依 `feature.kind` 分支處理。
-4. **新小遊戲**(每期必須不同):在 `assets/js/games/` 新增模組 `TT.games["<type>"] = { mount(root, cfg, TT) }`,並在 `index.html` 加一行 `<script>`。
-   - 題材必須扣本期宣導;一局 2 分鐘內;要有阿拉雷/Allan 的表情回饋、分數與「複製成績分享」。
-   - 已用過:`vuln-triage` 弱點急診室(2026-11,限時分類)。
+3. **寫期別檔** `data/issues/<id>.js`,並在 `manifest.js` 的 `issues` 最前面加一行,**帶 `draft: true`**。
+   - 月刊 id `YYYY-MM`;專刊 id `sp-YYYYMM-主題代號` 並加 `kind: "special"`。
+   - `feature` 用區塊式(`blocks`),不必改 `app.js`。只有需要專屬互動元件時才寫程式。
+   - 月刊要有:`lawUpdates`、`lawWatch`、`intel`、`trends`、`game`、`og`、`dialogue`、`mailPoints`。專刊通常只要 `feature`。
+   - **首頁「最新動態」**:左欄 `lawUpdates`(每筆要有日期、狀態、適用對象、官方連結,並以 `reg` 對應法規庫);右欄自動取 `intel` 中非「法規政策/標準動態」者。新異動加在最前面,超過約一年的舊項目移除。
+4. **月刊的新小遊戲**(每期必須不同):在 `assets/js/games/` 新增模組 `TT.games["<type>"] = { mount(root, cfg, TT) }`,並在 `index.html` 加一行 `<script>`。
+   - 題材扣本期宣導;一局 2 分鐘內;要有阿拉雷/Allan 的表情回饋、分數與「複製成績分享」。
+   - 已用過:`vuln-triage` 弱點急診室(2026-11;它讀 `feature.table`,只能配那一期)。
    - 點子庫:釣魚信找碴、資安事件通報時序排列、個資分級翻牌配對、通行碼強度拉霸、稽核員找缺失(點圖)、法規條文連連看、是非快問快答、資產曝露面掃雷。
-5. **連動內部文件**:若宣導主題會影響客戶程序書,更新 `internal-docs.js` 對應文件並標 `updated: "YYYY-MM"`;`org.js` 的議題、關注方、目標同步檢視。
-6. **法規庫**:新增/異動項目標 `isNew: true`(上一期的 `isNew` 移除),更新 `TT.regsChecked`。
-7. **更新 `manifest.js`**:`current` 改新期別,`issues` 最前面加一筆。
-8. **更新 `index.html` 的 `<title>`、description 與 `og:*` 文字**(社群爬蟲不執行 JS,所以這裡要手動改)。
-9. **產出**:
+5. **草稿階段不要動**:`manifest.current`、`index.html` 的 `<title>` 與 `og:*`、`og-image.png`、`mail/latest.json`。這些都由發佈指令處理。
+6. **測試後 commit、push、開 PR**。合併後草稿就能在線上預覽:
+   - 網站:`https://allanloplus.github.io/ISMS_think-tank/?issue=<id>`(頂端有紅色「草稿預覽」橫幅,不出現在任何清單,並標記不被搜尋引擎收錄)
+   - 訂閱信預覽:`node tools/make_mail.js <id>` → `mail/<id>.html`(不會更新寄送用的檔案)
+   - 回報時給 Allan 草稿網址與「待覆核」清單。
+   - 草稿在公開的 repo 與網站上,只是沒有入口;**不可放未公開的客戶資訊**。
+
+### B. 調整草稿(Allan 說「第 3 則情資拿掉」「標題改成…」時)
+
+直接改 `data/issues/<id>.js`,測試、commit、push、開 PR。可以反覆多次;發佈前讀者看不到。
+
+### C. 發佈(Allan 說「發佈 12 月號」時)
+
+1. 確認期別檔的 `published` 是實際發行日。
+2. 執行:
    ```bash
-   node tools/make_og.js          # 分享縮圖
-   python3 tools/build_single.py  # 單檔版 → dist/
-   node tools/make_mail.js        # 訂閱信(純文字 + 極簡 HTML,無圖片)→ mail/
+   node tools/publish.js <id>
    ```
-   訂閱信內容全部取自期別檔,連結一律帶 `?issue=YYYY-MM`;聯絡資訊在 `manifest.js` 的 `contact`。訂閱名單與寄送不在本 repo(名單屬個資,不可提交進來)。
-10. **測試**:本機 `python3 -m http.server` 用瀏覽器實測——試算/互動元件、遊戲整局、搜尋、手機寬度 390px 無橫向捲動、console 無錯誤。看過截圖再交付。
-11. commit、push;回報本期內容摘要與「待覆核」清單,並提醒 Allan:合併上線後到訂閱名單試算表先「預覽本期」再「發送本期」。
+   - 月刊:拿掉 `draft`、把 `current` 指到這一期、更新 `index.html` 的標題與分享文字、重做分享縮圖、單檔版、`mail/latest.json`。
+   - 專刊:拿掉 `draft`、產生單檔版與 `mail/special.json`;不動首頁、`current` 與分享縮圖。
+3. **連動資料**(月刊):
+   - `internal-docs.js`:宣導主題影響到的程序書更新並標 `updated: "YYYY-MM"`;`org.js` 的議題、關注方、目標同步檢視。
+   - `regulations.js`:新增/異動項目標 `isNew: true`(上一期的移除),更新 `TT.regsChecked`。這兩個檔全站共用,**改了立刻對所有期別生效**,所以放在發佈這一步做。
+4. **測試**:本機 `python3 -m http.server` 用瀏覽器實測——互動元件、遊戲整局、搜尋、手機寬度 390px 無橫向捲動、console 無錯誤;上一期變成「過往期別」仍正常。看過截圖再交付。
+5. commit、push、開 PR。回報內容摘要,並提醒 Allan:合併上線後到訂閱名單試算表,月刊用「預覽本期 → 發送本期」,專刊用「專刊:預覽 → 專刊:發送」。
+
+訂閱信內容全部取自期別檔,連結一律帶 `?issue=<id>`;聯絡資訊在 `manifest.js` 的 `contact`。訂閱名單與寄送不在本 repo(名單屬個資,不可提交進來)。
 
 ## 期別呈現規則(已內建,不需每月處理)
 
+- **草稿**(`draft: true`):只能用 `?issue=<id>` 開,紅色橫幅,不列入任何清單。**專刊**(`kind: "special"`):青色橫幅,列在首頁「專刊」區、期別選單的專刊群組與歷期清單;首頁永遠是最新月刊。
+- 期別檔缺少的區塊(小遊戲、情資、最新動態)會自動隱藏,導覽列連結一併拿掉。
 - 首頁英雄區顯眼標示「本智庫每月更新,本期為 X」;導覽列有期別切換選單(手機改點該標示跳到歷期清單)。
 - 舊期別以 `?issue=YYYY-MM` 載入,頂端自動出現黃色「過往期別」橫幅與「回到最新一期」。
 - 舊期別會還原:標題、對話、本期宣導、小遊戲、情資。法規庫、內部文件、政策目標全站共用,只顯示最新版。
