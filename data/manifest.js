@@ -13,9 +13,9 @@ TT.manifest = {
   /* 訂閱 API:Google Apps Script 網頁應用程式網址(設定方式見 subscription/README.md);留空時訂閱頁會請讀者改用來信申請 */
   subscribeApi: "https://script.google.com/macros/s/AKfycbyfpOY80A2Epvc5c_CoS0IqkNc3VDoKo1cm8jMhI98DgN518YTal0PQzCJ75ipFC2M0IQ/exec",
   contact: { title: "ISMS智庫顧問", name: "Allan Lo", email: "isms@123hi.org", web: "https://www.123hi.org" },
-  current: "2026-11",
+  current: "2026-12",
   issues: [
-    { id: "2026-12", label: "2026 年 12 月號", topic: "委外五關:供應鏈資安", game: "委外契約找碴", gameIcon: "🔍", draft: true },
+    { id: "2026-12", label: "2026 年 12 月號", topic: "委外五關:供應鏈資安", game: "委外契約找碴", gameIcon: "🔍" },
     { id: "sp-202611-vuln-deadline", label: "專刊 2026-11 弱點期限", topic: "弱點處置期限評估指引(3/14/60 天)", kind: "special", icon: "🚑", date: "2026-11-29", blurb: "資安署新指引一次看懂:四指標、16 種類型、3/14/60 天,附期限試算器、情資戰情看板與小遊戲" },
     { id: "sp-202611-ai-intel", label: "專刊 2026-11 AI 開發個案", topic: "AI 開發個案-資安情資蒐集自動化", kind: "special", icon: "🤖", date: "2026-11-29", blurb: "三天、全免費平台:AI 寫程式,人負責驗收。附交代工作產生器與 AI 驗收官測驗" },
     { id: "2026-11", label: "2026 年 11 月號", topic: "創刊號:智庫宗旨與特色", game: "智庫問路站", gameIcon: "🧭" }
