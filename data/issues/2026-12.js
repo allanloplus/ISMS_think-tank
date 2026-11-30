@@ -232,7 +232,7 @@ TT.issue = {
       action: "新系統上線前,把供應商的預設與安全設定列入驗收檢核;提醒同仁與客戶:不要點簡訊或短影音裡的不明連結、不安裝來路不明的 APP,有 MFA 也不等於絕對安全。",
       src: [{ n: "中央社", u: "https://cna.com.tw/news/afe/202611040331.aspx" }, { n: "數位時代", u: "https://www.bnext.com.tw/article/92920/sinopac-bank-online-banking-cyberattack-abnormal-transfers" }], v: "partial" },
     { date: "2026-11-21", cat: "重大弱點", hot: true, title: "NGINX HTTP/2 遠端執行程式碼弱點,資安署籲儘速升級",
-      summary: "F5 於 11/18 發布 NGINX 安全更新,其中 CVE-2026-123007、CVE-2026-123633 為 HTTP/2 相關弱點(CVSS v4.0 9.2),未經身分驗證即可能取得伺服器存取權。日本 IPA 列出另有 CVE-2026-121810、CVE-2026-123634、CVE-2026-113425 同為 9.2;NGINX Open Source 修補版本為 1.30.7 與 1.31.9。資安署與 IPA 的公告都沒有提到已遭利用,但這類弱點公開後常在數日內出現攻擊程式。",
+      summary: "F5 於 11/18 發布 NGINX 安全更新,其中 CVE-2026-123007、CVE-2026-123633 為 HTTP/2 相關弱點(CVSS v4.0 9.2),未經身分驗證即可能取得伺服器存取權。日本 IPA 列出另有 CVE-2026-121810、CVE-2026-123634、CVE-2026-113425 同為 9.2;NGINX Open Source 修補版本為 1.30.7 與 1.31.9。資安署與 IPA 的公告都沒有提到已遭利用,截至 11/30 也未列入 CISA KEV(11/27 版清單),但這類弱點公開後常在數日內出現攻擊程式。",
       action: "清查對外網站、反向代理與內含 NGINX 的設備並升級;無法立即升級者暫時關閉 HTTP/2(只能緩解前兩個 CVE);修補後檢查伺服器日誌、worker 異常重啟與可疑的對外連線。委外維運的系統,請廠商回報版本與修補日期。",
       src: [{ n: "資安署新聞稿", u: "https://moda.gov.tw/ACS/press/news/press/21506" }, { n: "IPA", u: "https://www.ipa.go.jp/security/security-alert/2026/alert20261119.html" }], v: "ok" },
     { date: "2026-11-27", cat: "重大弱點-KEV", title: "Drupal Core 一週兩度列入 KEV,GeoServer 同批",
@@ -243,6 +243,10 @@ TT.issue = {
       summary: "CISA 11/25 一次新增 10 個:Mitel MiCollab 五個(含 OS 指令注入 CVE-2026-133323、危險檔案上傳 CVE-2026-133275)、HPE Juniper Session Smart Router/Conductor(CVE-2026-103406,OS 指令注入)、Danfoss AK-SM 800A 系列(CVE-2023-25914、CVE-2023-25915、CVE-2025-41450)、Vates Xen Orchestra(CVE-2026-133469)。11/23 另新增 N-able Mail Assure SSRF(CVE-2026-134624)。",
       action: "通訊協作平台與郵件過濾服務多由廠商代管,請廠商確認版本;賣場、倉儲的冷凍冷藏監控屬 OT 設備,確認不直接對外並更新韌體。",
       src: [{ n: "CISA(11/25)", u: "https://www.cisa.gov/news-events/alerts/2026/11/25/cisa-adds-10-known-exploited-vulnerabilities-catalog" }, { n: "CISA(11/23)", u: "https://www.cisa.gov/news-events/alerts/2026/11/23/cisa-adds-two-known-exploited-vulnerabilities-catalog" }], v: "ok" },
+    { date: "2026-11-20", cat: "法規政策", title: "數發部成立「先進 AI 資安風險因應小組」:依風險等級限期修補,以 AI 主動掃描政府與關鍵基礎設施",
+      summary: "數發部次長楊佳玲在 CYBERDAY 2026 資安產業日表示,AI 已具備駭客攻擊能力,數發部已成立跨部會的「先進 AI 資安風險因應小組」,建立漏洞依風險等級限期修補的機制,並用 AI 工具主動掃描政府機關及關鍵基礎設施系統,力求在攻擊者之前完成修補;未來推動 Secure by Design,讓軟體在設計開發階段就納入資安要求。另預計年底核發首批 SEMI E187 半導體設備資安驗證標章。",
+      action: "公務機關與關鍵基礎設施:確認弱點處置流程已依 11/6 指引訂定期限,對外系統的掃描結果要能追到修補紀錄;採購與委外開發時把 Secure by Design 寫進需求(例如安全性檢測證明、元件來源與授權證明)。",
+      src: [{ n: "中央社", u: "https://www.cna.com.tw/news/afe/202611200203.aspx" }, { n: "自由財經", u: "https://ec.ltn.com.tw/article/breakingnews/5647785" }], v: "ok" },
     { date: "2026-11-19", cat: "法規政策", title: "資安署研擬「政府機關 AI 資通安全參考指引」,預計明年初發布",
       summary: "資安署長表示正研擬政府機關 AI 資通安全參考指引,預計 2027 年初發布,供機關與企業參考;先前報導稱另有涵蓋 LLM 與 AI Agent 全生命週期的安全指引。(11 月號曾報導「最快年底」,時程已調整)",
       action: "AI 工具盤點與核准清單先做起來;採購 AI 服務時,同樣適用本期的委外條款(資料用途限制、不得用於訓練、事件通知)。",
@@ -260,7 +264,7 @@ TT.issue = {
     "本期宣導:委外五關——廠商出事,我們也跑不掉(資安法第 10 條、細則第 7 條、個資法第 4 條、細則第 8 條對照)",
     "新增「11 月份資安情資紀錄」Excel 下載",
     "最新動態:金管會金融業資安防護強化措施、行政院個資外洩通知當事人等 2 則",
-    "情資雷達:PayNow、Cyberbiz 供應鏈事件,NGINX、Drupal 與 11 月下旬 KEV 等 8 則",
+    "情資雷達:PayNow、Cyberbiz 供應鏈事件,NGINX、Drupal 與 11 月下旬 KEV、數發部 AI 資安風險因應小組等 9 則(查證至 11/30)",
     "本期小遊戲:委外契約找碴"
   ]
 };
