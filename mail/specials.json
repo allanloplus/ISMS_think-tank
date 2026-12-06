@@ -1,5 +1,12 @@
 [
  {
+  "issue": "sp-202612-twse-guideline",
+  "label": "專刊 2026-12 上市櫃資安指引",
+  "topic": "上市上櫃公司資通安全管控指引(115/11 修正)",
+  "published": "2026-12-06",
+  "subject": "【Allan's ISMS智庫】專刊:上市櫃資安指引改版:AI、EDR、零信任入列"
+ },
+ {
   "issue": "sp-202611-vuln-deadline",
   "label": "專刊 2026-11 弱點期限",
   "topic": "弱點處置期限評估指引(3/14/60 天)",
