@@ -93,7 +93,7 @@ feature: {
 | `timeline` | 可展開的時間軸/集數 | `h?`, `t?`, `items: [{ tag, tone?, date?, h, t, quote?, href? }]`;`tone`:`p` 青、`d` 藍、`c` 橘、`a` 紅、`x` 黃(對應 PDCA) |
 | `flow` | 可點選的流程圖(點一格看說明) | `h?`, `t?`, `items: [{ icon, h, s?, t }]`, `loop?: { icon, h, s?, t, label? }`(下方虛線框,表示監控/回饋;`label` 是框旁的小字,預設「盯著整條管線」) |
 | `toggle` | 頁籤切換對照(前後、兩種寫法) | `h?`, `t?`, `tabs: [{ t, body, note?, tone? }]`;`body` 以深色框原樣顯示(保留換行) |
-| `quiz` | 選擇題測驗,答完顯示分數、角色表情與「複製成績分享」 | `h?`, `t?`, `items: [{ q, opts: [{ t, ok?, why }] }]` |
+| `quiz` | 選擇題測驗,答完顯示分數、角色表情與「複製成績分享」 | `h?`, `t?`, `name?`(測驗名稱,用在分享文字), `end?: { full, good, low, ok, ng }`(滿分/不錯/再加油的結語,與答對/答錯時阿拉雷說的話;沒填用「AI 驗收官」的文案), `items: [{ q, opts: [{ t, ok?, why }] }]` |
 | `worksheet` | 填空產生器(讀者填寫 → 組成一段文字 → 複製) | `h?`, `t?`, `title?`(輸出的第一段), `fields: [{ label, out?, ph?, ex?, hint? }]`;`ex` 是「填入範例」的內容;資料不會送出 |
 
 專用版型(沒有 `blocks` 的弱點指引)可以用 `feature.extra: [ …區塊… ]` 在行動清單後面接一般區塊。
