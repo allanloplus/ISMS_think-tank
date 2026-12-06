@@ -15,7 +15,7 @@ TT.manifest = {
   contact: { title: "ISMS智庫顧問", name: "Allan Lo", email: "isms@123hi.org", web: "https://www.123hi.org" },
   current: "2026-12",
   issues: [
-    { id: "sp-202612-twse-guideline", label: "專刊 2026-12 上市櫃資安指引", topic: "上市上櫃公司資通安全管控指引(115/11 修正)", kind: "special", icon: "📈", date: "2026-12-10", blurb: "41 條變 44 條:AI 風險管理專章、EDR、零信任、不可變更備份。修訂重點、全文 44 條、法規定位與企業建議一次看", draft: true },
+    { id: "sp-202612-twse-guideline", label: "專刊 2026-12 上市櫃資安指引", topic: "上市上櫃公司資通安全管控指引(115/11 修正)", kind: "special", icon: "📈", date: "2026-12-06", blurb: "41 條變 44 條:AI 風險管理專章、EDR、零信任、不可變更備份。修訂重點、全文 44 條、法規定位與企業建議一次看" },
     { id: "2026-12", label: "2026 年 12 月號", topic: "委外五關:供應鏈資安", game: "委外契約找碴", gameIcon: "🔍" },
     { id: "sp-202611-vuln-deadline", label: "專刊 2026-11 弱點期限", topic: "弱點處置期限評估指引(3/14/60 天)", kind: "special", icon: "🚑", date: "2026-11-29", blurb: "資安署新指引一次看懂:四指標、16 種類型、3/14/60 天,附期限試算器、情資戰情看板與小遊戲" },
     { id: "sp-202611-ai-intel", label: "專刊 2026-11 AI 開發個案", topic: "AI 開發個案-資安情資蒐集自動化", kind: "special", icon: "🤖", date: "2026-11-29", blurb: "三天、全免費平台:AI 寫程式,人負責驗收。附交代工作產生器與 AI 驗收官測驗" },

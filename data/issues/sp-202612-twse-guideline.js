@@ -11,7 +11,7 @@ window.TT = window.TT || {};
   TT.issue = {
     id: "sp-202612-twse-guideline",
     label: "專刊 2026-12 上市櫃資安指引",
-    published: "2026-12-10",
+    published: "2026-12-06",
     headline: "上市櫃資安指引改版:\nAI、EDR、零信任入列",
     sub: "證交所、櫃買中心《上市上櫃公司資通安全管控指引》115/11/9 修正,由 41 條增為 44 條:新增 AI 風險管理專章,備份、檢測、端點防護與事件演練全面加碼。",
 
