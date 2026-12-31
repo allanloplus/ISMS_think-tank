@@ -13,9 +13,9 @@ TT.manifest = {
   /* 訂閱 API:Google Apps Script 網頁應用程式網址(設定方式見 subscription/README.md);留空時訂閱頁會請讀者改用來信申請 */
   subscribeApi: "https://script.google.com/macros/s/AKfycbyfpOY80A2Epvc5c_CoS0IqkNc3VDoKo1cm8jMhI98DgN518YTal0PQzCJ75ipFC2M0IQ/exec",
   contact: { title: "ISMS智庫顧問", name: "Allan Lo", email: "isms@123hi.org", web: "https://www.123hi.org" },
-  current: "2026-12",
+  current: "2027-01",
   issues: [
-    { id: "2027-01", label: "2027 年 1 月號", topic: "對外服務大掃除:把忘記關的門找出來", game: "曝險大掃除", gameIcon: "🧹", draft: true },
+    { id: "2027-01", label: "2027 年 1 月號", topic: "對外服務大掃除:把忘記關的門找出來", game: "曝險大掃除", gameIcon: "🧹" },
     { id: "sp-202612-twse-guideline", label: "專刊 2026-12 上市櫃資安指引", topic: "上市上櫃公司資通安全管控指引(115/11 修正)", kind: "special", icon: "📈", date: "2026-12-06", blurb: "41 條變 44 條:AI 風險管理專章、EDR、零信任、不可變更備份。修訂重點、全文 44 條、法規定位與企業建議一次看" },
     { id: "2026-12", label: "2026 年 12 月號", topic: "委外五關:供應鏈資安", game: "委外契約找碴", gameIcon: "🔍" },
     { id: "sp-202611-vuln-deadline", label: "專刊 2026-11 弱點期限", topic: "弱點處置期限評估指引(3/14/60 天)", kind: "special", icon: "🚑", date: "2026-11-29", blurb: "資安署新指引一次看懂:四指標、16 種類型、3/14/60 天,附期限試算器、情資戰情看板與小遊戲" },
